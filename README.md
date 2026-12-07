@@ -1,6 +1,22 @@
 # citecheck
 
-A dependency-free Python CLI and stdio MCP server that fetches cited web pages and checks whether a supplied excerpt appears in the retrieved text. It is an evidence-presence check, **not** a fact checker, source-quality evaluator, or truth score. A match does not mean a claim is true. A miss does not mean a claim is false.
+Check whether the page an AI agent cited actually contains the quoted text. A dependency-free Python CLI and stdio MCP server.
+
+It is an evidence-presence check, **not** a fact checker, source-quality evaluator, or truth score. A match does not mean a claim is true. A miss does not mean a claim is false.
+
+## 30-second start
+
+Python 3.10+, no third-party dependencies. Not on PyPI yet, so install from a clone:
+
+```sh
+git clone https://github.com/eugenelim9/citecheck && cd citecheck
+python -m pip install .
+echo '{"citations":[{"url":"https://www.rfc-editor.org/rfc/rfc2606.txt","excerpt":"a few top level domain names are reserved"}]}' | citecheck
+```
+
+You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](examples/).
+
+**Honest limits:** no JavaScript rendering, no PDFs, no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
 
 <!-- mcp-name: io.github.eugenelim9/citecheck -->
 
