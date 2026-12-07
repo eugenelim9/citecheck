@@ -107,7 +107,20 @@ Most MCP clients (Claude Desktop, Claude Code `.mcp.json`, Cursor) use the same 
 }
 ```
 
-If the command is not on the client's `PATH`, use the full path to the script, or `"command": "python", "args": ["-m", "citecheck.mcp_server"]` from the environment where you installed it. What is verified: CI starts this exact server over stdio and completes `initialize` and `tools/list` (see `tests/test_mcp_config_example.py`). The snippet has not been exercised inside each client's UI; if it needs a tweak for yours, please open an issue.
+If the command is not on the client's `PATH`, use the full path to the script, or `"command": "python", "args": ["-m", "citecheck.mcp_server"]` from the environment where you installed it. What is verified: CI starts this exact server over stdio and completes `initialize` and `tools/list` (see `tests/test_mcp_config_example.py`). The Claude Code and MCP Inspector setups below were run by their contributors; the other clients have not been tried here, so if the snippet needs a tweak for yours, please open an issue.
+
+#### MCP Inspector
+
+Save the JSON above as `citecheck.mcp.json`. With `citecheck-mcp` on your shell's `PATH`, use the
+[MCP Inspector CLI](https://github.com/modelcontextprotocol/inspector/blob/main/clients/cli/README.md)
+to check that the server starts and lists its tool:
+
+```sh
+npx @modelcontextprotocol/inspector --cli --config citecheck.mcp.json --server citecheck --method tools/list
+```
+
+Expect a tool named `verify_citations`. This lists the tool without checking
+any URLs.
 
 Example tool-call arguments:
 
