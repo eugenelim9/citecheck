@@ -117,6 +117,19 @@ Example tool-call arguments:
 
 The tool returns the same result object as the CLI, in `structuredContent` and as JSON text in `content`.
 
+### Claude Code
+
+From the project directory where you use Claude Code, activate the Python
+environment where Citecheck is installed and run:
+
+```sh
+claude mcp add --scope local citecheck -- python -m citecheck.mcp_server
+claude mcp list
+```
+
+The list should show `citecheck` as connected. Local scope applies to your
+current project and is private to your user account.
+
 ## Limits and security
 
 - Matching operates on a basic UTF-8-decoded response with simple tag/whitespace normalization. It does not execute JavaScript, extract PDFs, handle authenticated pages, or establish quote provenance.
