@@ -1,8 +1,24 @@
+import json
 import threading
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from citecheck import verify_citations
+from citecheck.mcp_server import main
+
+
+class TestMCPInputValidation(unittest.TestCase):
+    def test_malformed_citations_return_invalid_params(self):
+        for citations in ("not-an-array", [None], {"url": "https://example.com"}, ["bad"]):
+            with self.subTest(citations=citations):
+                request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "verify_citations", "arguments": {"citations": citations}}}
+                output = StringIO()
+                with patch("sys.stdin", StringIO(json.dumps(request) + "\n")), redirect_stdout(output):
+                    main()
+                self.assertEqual(json.loads(output.getvalue())["error"]["code"], -32602)
 
 
 class Handler(BaseHTTPRequestHandler):
