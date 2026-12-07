@@ -1,0 +1,18 @@
+{
+  "citations": [
+    {
+      "url": "https://modelcontextprotocol.io/registry/quickstart",
+      "verdict": "supported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/html; charset=utf-8",
+      "excerpt_match": true,
+      "error": null
+    }
+  ],
+  "limits": [
+    "Excerpt presence is not claim truth.",
+    "Unsupported means excerpt was not found, not that the claim is false.",
+    "Robots policy is checked before retrieval; server-side DNS rebinding remains a residual risk."
+  ]
+}

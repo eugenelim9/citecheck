@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.eugenelim9/citecheck",
+  "title": "citecheck",
+  "description": "Checks whether a cited excerpt appears on a public page. Not a fact checker.",
+  "repository": {
+    "url": "https://github.com/eugenelim9/citecheck",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/eugenelim9/citecheck",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "astropunch-citecheck",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

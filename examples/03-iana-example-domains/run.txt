@@ -1,0 +1,3 @@
+command: PYTHONPATH=src python -m citecheck examples/03-iana-example-domains/input.json
+exit: 0
+stderr: 

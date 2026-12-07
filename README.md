@@ -1,6 +1,8 @@
 # citecheck
 
-A dependency-free Python CLI and stdio MCP server that fetches cited web pages and checks whether a supplied excerpt appears in the retrieved text. It is an evidence-presence check, **not** a fact checker, source-quality evaluator, or guarantee that a quotation supports a claim.
+A dependency-free Python CLI and stdio MCP server that fetches cited web pages and checks whether a supplied excerpt appears in the retrieved text. It is an evidence-presence check, **not** a fact checker, source-quality evaluator, or truth score. A match does not mean a claim is true. A miss does not mean a claim is false.
+
+<!-- mcp-name: io.github.eugenelim9/citecheck -->
 
 ## Verdicts
 
@@ -20,7 +22,9 @@ Python 3.10+ and no third-party runtime dependencies. From this repository:
 python -m pip install .
 ```
 
-That installs console scripts `citecheck` and `citecheck-mcp`. After install they are on `PATH`; the working directory does not need to be this repo.
+That installs console scripts `citecheck`, `citecheck-mcp`, and `astropunch-citecheck` (the last one starts the MCP server, so a future `uvx astropunch-citecheck` can launch it). After install they are on `PATH`; the working directory does not need to be this repo.
+
+Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name prepared here is `astropunch-citecheck`. It is not on PyPI yet.
 
 From a checkout, without installing:
 

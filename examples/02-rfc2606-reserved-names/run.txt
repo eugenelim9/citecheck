@@ -1,0 +1,3 @@
+command: PYTHONPATH=src python -m citecheck examples/02-rfc2606-reserved-names/input.json
+exit: 0
+stderr: 
