@@ -92,6 +92,23 @@ Use only public HTTP(S) URLs; private and non-public address ranges are rejected
 
 Launch `citecheck-mcp` (or `python -m citecheck.mcp_server` once the package is importable). Configure an MCP client to run that command over stdio. No special working directory is required after install. The tool is named `verify_citations`; its argument is the same `citations` array used by the CLI. MCP clients should use the standard initialize / tools/list / tools/call flow over newline-delimited JSON-RPC.
 
+### Client config
+
+Most MCP clients (Claude Desktop, Claude Code `.mcp.json`, Cursor) use the same `mcpServers` entry. After `pip install .`, add this ([`examples/mcp-client-config.json`](examples/mcp-client-config.json)):
+
+```json
+{
+  "mcpServers": {
+    "citecheck": {
+      "command": "citecheck-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+If the command is not on the client's `PATH`, use the full path to the script, or `"command": "python", "args": ["-m", "citecheck.mcp_server"]` from the environment where you installed it. What is verified: CI starts this exact server over stdio and completes `initialize` and `tools/list` (see `tests/test_mcp_config_example.py`). The snippet has not been exercised inside each client's UI; if it needs a tweak for yours, please open an issue.
+
 Example tool-call arguments:
 
 ```json
