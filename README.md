@@ -92,14 +92,6 @@ Use only public HTTP(S) URLs; private and non-public address ranges are rejected
 
 Launch `citecheck-mcp` (or `python -m citecheck.mcp_server` once the package is importable). Configure an MCP client to run that command over stdio. No special working directory is required after install. The tool is named `verify_citations`; its argument is the same `citations` array used by the CLI. MCP clients should use the standard initialize / tools/list / tools/call flow over newline-delimited JSON-RPC.
 
-Example tool-call arguments:
-
-```json
-{"citations":[{"url":"https://example.org/report","excerpt":"The reported figure was 42 percent."}]}
-```
-
-The tool returns the same result object as the CLI, in `structuredContent` and as JSON text in `content`.
-
 ### Try it with MCP Inspector
 
 After installing citecheck, save this as `citecheck.mcp.json`:
@@ -126,6 +118,14 @@ npx @modelcontextprotocol/inspector --cli --config citecheck.mcp.json --server c
 Expect a tool named `verify_citations`. This lists the tool without checking
 any URLs. If the client cannot find the executable, replace `citecheck-mcp` in
 the config with the absolute path to your installed console script.
+
+Example tool-call arguments:
+
+```json
+{"citations":[{"url":"https://example.org/report","excerpt":"The reported figure was 42 percent."}]}
+```
+
+The tool returns the same result object as the CLI, in `structuredContent` and as JSON text in `content`.
 
 ## Limits and security
 
