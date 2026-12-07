@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "citecheck"
+version = "0.1.0"
+description = "Evidence-presence checker for cited excerpts. Not a fact checker."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Eugene Lim" }]
+keywords = ["citations", "evidence", "mcp"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+]
+
+[project.scripts]
+citecheck = "citecheck.__main__:main"
+citecheck-mcp = "citecheck.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

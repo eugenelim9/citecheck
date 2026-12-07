@@ -12,14 +12,29 @@ A dependency-free Python CLI and stdio MCP server that fetches cited web pages a
 
 Each result includes URL, HTTP status if available, redirects, content type, excerpt match and error. Robots rules are fetched once per origin and cached in-process (up to 256 origins). If `robots.txt` cannot be retrieved, citecheck currently proceeds; robots policy parsing is not a complete substitute for legal/contractual review.
 
-## CLI
+## Install
 
-Requires Python 3.10+ and no third-party packages. From the directory containing this `citecheck/` folder:
+Python 3.10+ and no third-party runtime dependencies. From this repository:
 
 ```sh
-python -m citecheck < input.json
+python -m pip install .
+```
+
+That installs console scripts `citecheck` and `citecheck-mcp`. After install they are on `PATH`; the working directory does not need to be this repo.
+
+From a checkout, without installing:
+
+```sh
+PYTHONPATH=src python -m citecheck input.json
+PYTHONPATH=src python -m citecheck.mcp_server
+```
+
+## CLI
+
+```sh
+citecheck input.json
 # or
-python -m citecheck input.json
+citecheck < input.json
 ```
 
 Input:
@@ -55,7 +70,7 @@ Use only public HTTP(S) URLs; private and non-public address ranges are rejected
 
 ## MCP (stdio)
 
-Run `python -m citecheck.mcp_server` from the parent directory containing the `citecheck` package, and configure an MCP client to launch that command with this repository's parent as its working directory. The tool is named `verify_citations`; its argument is the same `citations` array used by the CLI. MCP clients should use the standard initialize / tools-list / tools-call flow over newline-delimited JSON-RPC stdio.
+Launch `citecheck-mcp` (or `python -m citecheck.mcp_server` once the package is importable). Configure an MCP client to run that command over stdio. No special working directory is required after install. The tool is named `verify_citations`; its argument is the same `citations` array used by the CLI. MCP clients should use the standard initialize / tools/list / tools/call flow over newline-delimited JSON-RPC.
 
 Example tool-call arguments:
 
@@ -76,7 +91,11 @@ The tool returns the same result object as the CLI, in `structuredContent` and a
 
 ## Tests
 
+From the repository root (no install required):
+
 ```sh
-python -m unittest discover -s tests -v
+python -m unittest discover
 ```
+
+`tests` adds `src/` to `sys.path` so discovery imports this checkout.
 
