@@ -14,7 +14,7 @@ Each result includes URL, HTTP status if available, redirects, content type, exc
 
 ## CLI
 
-Requires Python 3.10+ and no third-party packages. From this directory:
+Requires Python 3.10+ and no third-party packages. From the directory containing this `citecheck/` folder:
 
 ```sh
 python -m citecheck < input.json
