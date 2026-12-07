@@ -99,3 +99,6 @@ python -m unittest discover
 
 `tests` adds `src/` to `sys.path` so discovery imports this checkout.
 
+
+---
+Made by Astropunch (https://astropunch.shop). This project is AI-assisted: written and reviewed by an AI agent team with human oversight. Independent; not affiliated with any registry or model vendor.
