@@ -9,10 +9,10 @@ A dependency-free Python CLI and stdio MCP server that fetches cited web pages a
 - `supported`: excerpt matched normalized page text (exact substring or a similarity threshold). This says nothing about whether the cited claim is true.
 - `unsupported`: excerpt was not found. This does not prove a claim false; content may have changed, been truncated, or rendered in a form this tool cannot read.
 - `unverifiable`: page was fetched but no excerpt was supplied, or page content appeared paywalled.
-- `unverifiable: blocked by robots.txt`: the origin's robots policy disallows this URL for `citecheck/0.1`; no page request is made.
+- `unverifiable: blocked by robots.txt`: no page request is made. This is either a matching robots rule for the product token `citecheck`, or an unreachable `robots.txt` (HTTP 5xx or a network error). Matching is case-insensitive. `User-agent: citecheck`, `CiteCheck`, and `citecheck/0.1` all match; the version after `/` is ignored. `cite` and `citecheckbot` do not.
 - `unreachable`: URL validation, DNS, network, HTTP, timeout, redirect, or size-cap errors. Inspect `error` for details.
 
-Each result includes URL, HTTP status if available, redirects, content type, excerpt match and error. Robots rules are fetched once per origin and cached in-process (up to 256 origins). If `robots.txt` cannot be retrieved, citecheck currently proceeds; robots policy parsing is not a complete substitute for legal/contractual review.
+Each result includes URL, HTTP status if available, redirects, content type, excerpt match and error. Robots rules are fetched once per origin and cached for the life of this process (up to 256 origins; there is no 24-hour refresh and a 5xx disallow is not retried). A missing or refused `robots.txt` (HTTP 4xx, including 401, 403, and 404) is treated as no restrictions. HTTP 5xx and network errors are a complete disallow. This is not a substitute for legal or contractual review.
 
 ## Install
 
@@ -88,7 +88,7 @@ The tool returns the same result object as the CLI, in `structuredContent` and a
 
 - Matching operates on a basic UTF-8-decoded response with simple tag/whitespace normalization. It does not execute JavaScript, extract PDFs, handle authenticated pages, or establish quote provenance.
 - A page may change between checks. Similarity matching can create false matches or misses; manually review important evidence.
-- Robots policy is honored for successful robots fetches, with rules cached by origin for this process. If robots retrieval fails, the current implementation fails open.
+- Robots policy is checked before retrieval. The product token is `citecheck` only; the `*` group applies only when no group names that token. Allow and Disallow use the longest matching pattern; if the lengths are equal, Allow wins. A `*` in a path matches any characters, and a final `$` anchors the end. Specificity is the pattern's length, not the expanded match. Path and query are compared literally: percent-encoded and decoded forms are not normalized to each other. `Crawl-delay` and `Request-rate` are ignored. `robots.txt` is read up to 500 KiB. Redirects follow the HTTP client default (more than five is possible); an unresolved redirect is treated as unavailable (allow). A robots redirect to a private address is refused and treated as unreachable (disallow). Server-side DNS rebinding remains a residual risk.
 - SSRF defenses reject non-public IP destinations and revalidate redirects. DNS can change between validation and connection (DNS rebinding); this residual risk is disclosed. Do not expose an unrestricted network service to untrusted callers.
 - Do not use this as legal, medical, financial, or safety-critical verification. Keep outbound activity authorized and respectful of site terms.
 - `allow_private=True` exists only to support local fixture tests and is not exposed by the CLI or MCP interface.

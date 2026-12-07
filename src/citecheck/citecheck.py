@@ -3,7 +3,6 @@ import difflib
 import ipaddress
 import re
 import socket
-import urllib.robotparser
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -11,6 +10,19 @@ from functools import lru_cache
 
 MAX_BYTES = 1_000_000
 TIMEOUT = 8
+USER_AGENT = "citecheck/0.1 (+evidence verification; robots-aware)"
+_ROBOTS_LIMIT = 500 * 1024
+
+
+def _product_token(value):
+    """RFC 9309 product token: the token before '/' or whitespace, casefolded."""
+    text = (value or "").strip()
+    if not text:
+        return ""
+    return text.split()[0].split("/", 1)[0].casefold()
+
+
+_PRODUCT = _product_token(USER_AGENT)
 
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
     def __init__(self, allow_private=False):
@@ -34,25 +46,125 @@ def validate_url(url):
 def normalize(text):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text)).strip().casefold()
 
+def _pattern_matches(pattern, path):
+    """Prefix match from the start of the path. '*' is any run; a final '$' anchors the end."""
+    if pattern == "":
+        return False
+    anchored = pattern.endswith("$")
+    body = pattern[:-1] if anchored else pattern
+    parts = body.split("*")
+    if len(parts) == 1:
+        return path == parts[0] if anchored else path.startswith(parts[0])
+    pos = 0
+    for index, part in enumerate(parts):
+        last = index == len(parts) - 1
+        if index == 0:
+            if not path.startswith(part):
+                return False
+            pos = len(part)
+            continue
+        if last and anchored:
+            return path.endswith(part) and len(path) - len(part) >= pos
+        found = path.find(part, pos)
+        if found < 0:
+            return False
+        pos = found + len(part)
+    return True
+
+
+def _parse_robots(text):
+    """Map product token -> Allow/Disallow rules. Same-token groups are merged. '*' is separate."""
+    groups = {}
+    agents = []
+    rules = []
+    saw_rule = False
+
+    def flush():
+        nonlocal agents, rules, saw_rule
+        for agent in agents:
+            groups.setdefault(agent, []).extend(rules)
+        agents = []
+        rules = []
+        saw_rule = False
+
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key, value = key.strip().casefold(), value.strip()
+        if key == "user-agent":
+            if saw_rule:
+                flush()
+            token = _product_token(value)
+            if token:
+                agents.append(token)
+        elif key in ("allow", "disallow") and agents:
+            saw_rule = True
+            rules.append((key == "allow", value))
+    flush()
+    return groups
+
+
+def _robots_allows(groups, url):
+    parts = urllib.parse.urlsplit(url)
+    path = parts.path or "/"
+    if parts.query:
+        path = path + "?" + parts.query
+    if path.split("?", 1)[0] == "/robots.txt":
+        return True
+    if _PRODUCT in groups:
+        rules = groups[_PRODUCT]
+    elif "*" in groups:
+        rules = groups["*"]
+    else:
+        return True
+    best_len = -1
+    best_allow = True
+    for allow, pattern in rules:
+        if not _pattern_matches(pattern, path):
+            continue
+        length = len(pattern[:-1].encode("utf-8") if pattern.endswith("$") else pattern.encode("utf-8"))
+        if length > best_len or (length == best_len and allow):
+            best_len = length
+            best_allow = allow
+    return True if best_len < 0 else best_allow
+
+
 @lru_cache(maxsize=256)
-def _robots_parser(origin, allow_private):
-    parser = urllib.robotparser.RobotFileParser(origin + "/robots.txt")
+def _robots_policy(origin, allow_private):
+    """Return 'allow', 'disallow', or parsed groups. 4xx allows; 5xx and network errors disallow."""
+    robots_url = origin + "/robots.txt"
     try:
-        robots_url = origin + "/robots.txt"
         if not allow_private:
             validate_url(robots_url)
         opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private))
-        request = urllib.request.Request(robots_url, headers={"User-Agent": "citecheck/0.1 (+evidence verification; robots-aware)"})
+        request = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
         with opener.open(request, timeout=TIMEOUT) as response:
-            parser.parse(response.read(256_000).decode("utf-8", errors="replace").splitlines())
+            status = response.status
+            body = response.read(_ROBOTS_LIMIT).decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        status = exc.code
+        body = ""
+        exc.close()
     except Exception:
-        parser.parse([])
-    return parser
+        return ("disallow", None)
+    if 500 <= status < 600:
+        return ("disallow", None)
+    if not 200 <= status < 300:
+        return ("allow", None)
+    return ("rules", _parse_robots(body))
+
 
 def _robots_blocked(url, allow_private):
     parts = urllib.parse.urlsplit(url)
     origin = f"{parts.scheme}://{parts.netloc}"
-    return not _robots_parser(origin, allow_private).can_fetch("citecheck/0.1", url)
+    kind, groups = _robots_policy(origin, allow_private)
+    if kind == "disallow":
+        return True
+    if kind == "allow":
+        return False
+    return not _robots_allows(groups, url)
 
 def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_private=False):
     """Return per-URL status and excerpt evidence. allow_private exists for local tests only."""
@@ -67,7 +179,7 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 output.append(row)
                 continue
             opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private))
-            req = urllib.request.Request(url, headers={"User-Agent": "citecheck/0.1 (+evidence verification; robots-aware)"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with opener.open(req, timeout=timeout) as response:
                 row["http_status"] = response.status
                 row["content_type"] = response.headers.get("Content-Type")

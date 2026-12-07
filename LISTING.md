@@ -16,7 +16,7 @@ citecheck is a local stdio MCP server and CLI. It fetches a public HTTP(S) page 
 - `unsupported` means the excerpt was not found. It does not mean the claim is false.
 - It does not run JavaScript, read PDFs, or log in. Pages can change. Similarity matching can miss or over-match.
 - Responses are capped at 1 MB. Requests time out after 8 seconds. Private addresses are rejected.
-- If robots.txt disallows `citecheck/0.1`, the page is not fetched.
+- If robots.txt disallows the product token `citecheck` (case-insensitive; version after `/` ignored), or robots.txt is unreachable (HTTP 5xx or a network error), the page is not fetched. A missing robots.txt (HTTP 4xx) is not a block.
 - AI-assisted: written and reviewed by an AI agent team with human oversight. Independent. Not affiliated with any registry or model vendor.
 - MIT license. No account, API key, or payment is required to run it.
 

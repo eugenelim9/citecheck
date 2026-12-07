@@ -22,7 +22,9 @@ class TestMCPInputValidation(unittest.TestCase):
 
 
 class Handler(BaseHTTPRequestHandler):
+    requested = []
     def do_GET(self):
+        Handler.requested.append(self.path)
         if self.path == "/robots.txt":
             body, code = b"User-agent: citecheck/0.1\nDisallow: /blocked", 200
         elif self.path == "/blocked":
@@ -49,10 +51,13 @@ class TestVerify(unittest.TestCase):
     @classmethod
     def tearDownClass(cls): cls.server.shutdown(); cls.thread.join()
     def test_robots_disallow_blocks_and_is_cached(self):
+        before = len(Handler.requested)
         first = verify_citations([{"url": self.base + "/blocked", "excerpt": "not allowed"}], allow_private=True)["citations"][0]
         second = verify_citations([{"url": self.base + "/blocked", "excerpt": "not allowed"}], allow_private=True)["citations"][0]
+        seen = Handler.requested[before:]
         self.assertEqual(first["verdict"], "unverifiable: blocked by robots.txt")
         self.assertEqual(second["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/blocked", seen)
 
     def test_excerpt_matches(self):
         result = verify_citations([{"url": self.base + "/ok", "excerpt": "Evidence says the sky is blue."}], allow_private=True)
@@ -71,5 +76,148 @@ class TestVerify(unittest.TestCase):
         item = verify_citations([{"url": "http://127.0.0.1/"}])["citations"][0]
         self.assertEqual(item["verdict"], "unreachable")
         self.assertIn("private", item["error"].lower())
+
+PAGE = b"<html><p>Evidence says the sky is blue.</p></html>"
+
+
+class RobotsOrigin:
+    """One local origin with its own robots.txt. Port is the cache key."""
+
+    def __init__(self, robots_body, robots_status=200, drop_robots=False):
+        self.robots_body = robots_body.encode() if isinstance(robots_body, str) else robots_body
+        self.robots_status = robots_status
+        self.drop_robots = drop_robots
+        self.hits = []
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                outer.hits.append(self.path)
+                if self.path.split("?", 1)[0] == "/robots.txt":
+                    if outer.drop_robots:
+                        self.connection.close()
+                        return
+                    body, code = outer.robots_body, outer.robots_status
+                else:
+                    body, code = PAGE, 200
+                self.send_response(code)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        self._handler = Handler
+
+    def __enter__(self):
+        self.server = HTTPServer(("127.0.0.1", 0), self._handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base = f"http://127.0.0.1:{self.server.server_port}"
+        return self
+
+    def __exit__(self, *args):
+        self.server.shutdown()
+        self.thread.join()
+
+    def check(self, path, excerpt="Evidence says the sky is blue."):
+        return verify_citations([{"url": self.base + path, "excerpt": excerpt}], allow_private=True)["citations"][0]
+
+
+class TestRobotsMatching(unittest.TestCase):
+    def test_product_token_without_version_blocks_and_does_not_fetch(self):
+        with RobotsOrigin("User-agent: citecheck\nDisallow: /\n") as origin:
+            item = origin.check("/page")
+        self.assertEqual(item["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/page", origin.hits)
+
+    def test_versioned_mixed_case_user_agent_matches_product_token(self):
+        with RobotsOrigin("User-agent: CiteCheck/9.9\nDisallow: /\n") as origin:
+            item = origin.check("/page")
+        self.assertEqual(item["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/page", origin.hits)
+
+    def test_shorter_or_longer_token_does_not_match(self):
+        for agent in ("cite", "citecheckbot"):
+            with self.subTest(agent=agent):
+                with RobotsOrigin(f"User-agent: {agent}\nDisallow: /\n") as origin:
+                    item = origin.check("/page")
+                self.assertEqual(item["verdict"], "supported")
+                self.assertIn("/page", origin.hits)
+
+    def test_star_group_applies_only_when_no_specific_match(self):
+        body = "User-agent: otherbot\nDisallow: /\n\nUser-agent: *\nDisallow: /secret\n"
+        with RobotsOrigin(body) as origin:
+            blocked = origin.check("/secret")
+            allowed = origin.check("/ok")
+        self.assertEqual(blocked["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/secret", origin.hits)
+        self.assertEqual(allowed["verdict"], "supported")
+        self.assertIn("/ok", origin.hits)
+        self.assertEqual(origin.hits.count("/robots.txt"), 1)
+
+    def test_specific_group_beats_star_and_longest_rule_wins(self):
+        body = (
+            "User-agent: *\nDisallow: /\n\n"
+            "User-agent: citecheck\n"
+            "Allow: /example/page/\n"
+            "Disallow: /example/page/disallowed.gif\n"
+        )
+        with RobotsOrigin(body) as origin:
+            gif = origin.check("/example/page/disallowed.gif")
+            other = origin.check("/example/page/other.txt")
+            outside = origin.check("/other")
+        self.assertEqual(gif["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/example/page/disallowed.gif", origin.hits)
+        self.assertEqual(other["verdict"], "supported")
+        self.assertIn("/example/page/other.txt", origin.hits)
+        self.assertEqual(outside["verdict"], "supported")
+        self.assertIn("/other", origin.hits)
+
+    def test_equal_length_allow_wins(self):
+        with RobotsOrigin("User-agent: citecheck\nDisallow: /foo\nAllow: /foo\n") as origin:
+            item = origin.check("/foo")
+        self.assertEqual(item["verdict"], "supported")
+        self.assertIn("/foo", origin.hits)
+
+    def test_end_anchor_and_wildcard(self):
+        body = "User-agent: citecheck\nDisallow: /exact$\nDisallow: /img/*.gif$\n"
+        with RobotsOrigin(body) as origin:
+            exact = origin.check("/exact")
+            longer = origin.check("/exact/more")
+            gif = origin.check("/img/a.gif")
+            png = origin.check("/img/a.png")
+        self.assertEqual(exact["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/exact", origin.hits)
+        self.assertEqual(longer["verdict"], "supported")
+        self.assertEqual(gif["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/img/a.gif", origin.hits)
+        self.assertEqual(png["verdict"], "supported")
+
+    def test_missing_robots_allows_fetch(self):
+        with RobotsOrigin("", robots_status=404) as origin:
+            item = origin.check("/page")
+        self.assertEqual(item["verdict"], "supported")
+        self.assertIn("/page", origin.hits)
+
+    def test_robots_client_error_allows_fetch(self):
+        with RobotsOrigin("", robots_status=403) as origin:
+            item = origin.check("/page")
+        self.assertEqual(item["verdict"], "supported")
+        self.assertIn("/page", origin.hits)
+
+    def test_robots_5xx_disallows_without_fetching_page(self):
+        with RobotsOrigin("nope", robots_status=503) as origin:
+            item = origin.check("/page")
+        self.assertEqual(item["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/page", origin.hits)
+
+    def test_robots_connection_drop_disallows_without_fetching_page(self):
+        with RobotsOrigin("", drop_robots=True) as origin:
+            item = origin.check("/page")
+        self.assertEqual(item["verdict"], "unverifiable: blocked by robots.txt")
+        self.assertNotIn("/page", origin.hits)
+
 
 if __name__ == "__main__": unittest.main()
