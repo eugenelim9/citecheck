@@ -100,6 +100,33 @@ Example tool-call arguments:
 
 The tool returns the same result object as the CLI, in `structuredContent` and as JSON text in `content`.
 
+### Try it with MCP Inspector
+
+After installing citecheck, save this as `citecheck.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "citecheck": {
+      "command": "citecheck-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+With `citecheck-mcp` on your shell's `PATH`, use the
+[MCP Inspector CLI](https://github.com/modelcontextprotocol/inspector/blob/main/clients/cli/README.md)
+to check that the server starts and lists its tool:
+
+```sh
+npx @modelcontextprotocol/inspector --cli --config citecheck.mcp.json --server citecheck --method tools/list
+```
+
+Expect a tool named `verify_citations`. This lists the tool without checking
+any URLs. If the client cannot find the executable, replace `citecheck-mcp` in
+the config with the absolute path to your installed console script.
+
 ## Limits and security
 
 - Matching operates on a basic UTF-8-decoded response with simple tag/whitespace normalization. It does not execute JavaScript, extract PDFs, handle authenticated pages, or establish quote provenance.
