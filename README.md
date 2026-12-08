@@ -171,3 +171,27 @@ python -m unittest discover
 
 ---
 Made by Astropunch (https://astropunch.shop). This project is AI-assisted: written and reviewed by an AI agent team with human oversight. Independent; not affiliated with any registry or model vendor.
+
+## Alternatives
+
+*Written with AI assistance and reviewed by a human. Product names belong to their owners; we are not affiliated. Last checked: 2026-12-08. Other tools change; verify on their sites.*
+
+**Short answer.** citecheck answers one narrow question: *does the page an agent cited actually contain the quoted text?* It is not a fact checker. If you need to know whether a claim is **true**, or whether a source is **good**, use a different tool or a human.
+
+| | citecheck | Fact-check / claim-verification tools | LLM-judge citation checkers |
+|---|---|---|---|
+| Question answered | Is this excerpt on that URL? | Is this claim true? | Does the source support the claim (a model's judgment)? |
+| Method | Deterministic text match (exact + similarity threshold) | Varies | Often a second LLM call; some combine a deterministic quote matcher with an LLM judge (e.g. VeriQuote) |
+| Needs an LLM/API key | No | Often | Often |
+| Runs | Local CLI + stdio MCP | Varies | Local or hosted |
+| Handles JS pages, PDFs, logins | No | Varies | Varies |
+| Verdicts | supported / unsupported / unverifiable / unreachable | Varies | Varies |
+
+### Why a deterministic match
+A model-based checker can be wrong in the same ways as the model it checks. A plain text match is predictable and auditable, but it cannot judge meaning: a **match does not mean the claim is true; a miss does not mean it is false** (paywalls, JS rendering and PDFs are misses).
+
+### When not to use citecheck
+Paraphrase checking, truth scoring, PDFs, JS-rendered sites, authenticated pages.
+
+### Honest limits
+Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss. Not on PyPI yet.
