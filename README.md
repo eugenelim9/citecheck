@@ -152,6 +152,12 @@ current project and is private to your user account.
 - Do not use this as legal, medical, financial, or safety-critical verification. Keep outbound activity authorized and respectful of site terms.
 - `allow_private=True` exists only to support local fixture tests and is not exposed by the CLI or MCP interface.
 
+## Glama listing
+
+[![citecheck MCP server](https://glama.ai/mcp/servers/eugenelim9/citecheck/badges/score.svg)](https://glama.ai/mcp/servers/eugenelim9/citecheck)
+
+Glama indexes this server: you can browse its tools, see its quality score and try it in [MCP Inspector](https://glama.ai/mcp/inspector) at https://glama.ai/mcp/servers/eugenelim9/citecheck.
+
 ## Tests
 
 From the repository root (no install required):
