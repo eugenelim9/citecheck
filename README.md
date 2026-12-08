@@ -28,7 +28,7 @@ You get one JSON result per citation with a `verdict` (`supported`, `unsupported
 - `unverifiable: blocked by robots.txt`: no page request is made. This is either a matching robots rule for the product token `citecheck`, or an unreachable `robots.txt` (HTTP 5xx or a network error). Matching is case-insensitive. `User-agent: citecheck`, `CiteCheck`, and `citecheck/0.1` all match; the version after `/` is ignored. `cite` and `citecheckbot` do not.
 - `unreachable`: URL validation, DNS, network, HTTP, timeout, redirect, or size-cap errors. Inspect `error` for details.
 
-Each result includes URL, HTTP status if available, redirects, content type, excerpt match and error. Robots rules are fetched once per origin and cached for the life of this process (up to 256 origins; there is no 24-hour refresh and a 5xx disallow is not retried). A missing or refused `robots.txt` (HTTP 4xx, including 401, 403, and 404) is treated as no restrictions. HTTP 5xx and network errors are a complete disallow. This is not a substitute for legal or contractual review.
+Each result includes URL, HTTP status if available, redirects, content type, excerpt match, `excerpt_context` and error. `excerpt_context` is an optional string of at most 240 characters from the same normalized (lowercased, whitespace-collapsed) page text the matcher uses, with `…` marking truncation. For an exact match it is centred on the match; otherwise it is the closest candidate window from the similarity pass, so it can be present on `unsupported` results. It is `null` when there is no page text or nothing resembles the excerpt. Robots rules are fetched once per origin and cached for the life of this process (up to 256 origins; there is no 24-hour refresh and a 5xx disallow is not retried). A missing or refused `robots.txt` (HTTP 4xx, including 401, 403, and 404) is treated as no restrictions. HTTP 5xx and network errors are a complete disallow. This is not a substitute for legal or contractual review.
 
 ## Install
 
@@ -75,6 +75,7 @@ Output (illustrative schema; actual verdict depends on the live page):
       "redirects": [],
       "content_type": "text/html; charset=utf-8",
       "excerpt_match": true,
+      "excerpt_context": "the reported figure was 42 percent.",
       "error": null
     }
   ],

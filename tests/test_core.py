@@ -31,6 +31,8 @@ class Handler(BaseHTTPRequestHandler):
             body, code = b"not allowed", 200
         elif self.path == "/ok":
             body, code = b"<html><title>Fixture</title><p>Evidence says the sky is blue.</p></html>", 200
+        elif self.path == "/long":
+            body, code = ("<p>" + "lorem ipsum " * 60 + "needle phrase " + "dolor sit " * 60 + "</p>").encode(), 200
         elif self.path == "/pay":
             body, code = b"<html>Subscribe to continue reading</html>", 200
         elif self.path == "/redirect":
@@ -65,6 +67,26 @@ class TestVerify(unittest.TestCase):
     def test_excerpt_mismatch_is_unsupported(self):
         result = verify_citations([{"url": self.base + "/ok", "excerpt": "Cats live on Mars"}], allow_private=True)
         self.assertEqual(result["citations"][0]["verdict"], "unsupported")
+    def test_context_exact_match(self):
+        item = verify_citations([{"url": self.base + "/ok", "excerpt": "sky is blue"}], allow_private=True)["citations"][0]
+        self.assertEqual(item["excerpt_context"], "fixture evidence says the sky is blue.")
+    def test_context_similarity_match(self):
+        item = verify_citations([{"url": self.base + "/ok", "excerpt": "Fixture Evidence says the sky is blu."}], allow_private=True)["citations"][0]
+        self.assertEqual(item["verdict"], "supported")
+        self.assertIn("evidence says the sky is blue", item["excerpt_context"])
+    def test_context_unsupported_has_closest_candidate(self):
+        item = verify_citations([{"url": self.base + "/ok", "excerpt": "Evidence says the sea is green"}], allow_private=True)["citations"][0]
+        self.assertEqual(item["verdict"], "unsupported")
+        self.assertIn("evidence says the s", item["excerpt_context"])
+    def test_context_capped_with_ellipsis(self):
+        item = verify_citations([{"url": self.base + "/long", "excerpt": "needle phrase"}], allow_private=True)["citations"][0]
+        self.assertEqual(len(item["excerpt_context"]), 240)
+        self.assertTrue(item["excerpt_context"].startswith("…") and item["excerpt_context"].endswith("…"))
+        self.assertIn("needle phrase", item["excerpt_context"])
+    def test_context_null_without_page_text(self):
+        for path in ("/gone", "/pay"):
+            item = verify_citations([{"url": self.base + path, "excerpt": "x"}], allow_private=True)["citations"][0]
+            self.assertIsNone(item["excerpt_context"])
     def test_dead_url_unreachable(self):
         result = verify_citations([{"url": self.base + "/gone", "excerpt": "x"}], allow_private=True)
         self.assertEqual(result["citations"][0]["verdict"], "unreachable")

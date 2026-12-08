@@ -166,12 +166,30 @@ def _robots_blocked(url, allow_private):
         return False
     return not _robots_allows(groups, url)
 
+CONTEXT_CAP = 240
+
+def _snippet(text, center, cap=CONTEXT_CAP):
+    """Up to cap characters of text around center, with ellipses where truncated."""
+    if len(text) <= cap: return text
+    start = max(0, min(center - cap // 2, len(text) - cap))
+    end = start + cap
+    pre, post = "…" if start > 0 else "", "…" if end < len(text) else ""
+    body = text[start + len(pre) : end - len(post)]
+    return pre + body + post
+
+def _closest_context(needle, haystack):
+    """Context around the best-aligned window for needle, or None if nothing resembles it."""
+    m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
+    if m.size < 5: return None
+    start = m.b - m.a
+    return _snippet(haystack, start + len(needle) // 2)
+
 def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_private=False):
     """Return per-URL status and excerpt evidence. allow_private exists for local tests only."""
     output = []
     for entry in citations:
         url, excerpt = entry.get("url", ""), entry.get("excerpt") or entry.get("quote")
-        row = {"url": url, "verdict": "unreachable", "http_status": None, "redirects": [], "content_type": None, "excerpt_match": None, "error": None}
+        row = {"url": url, "verdict": "unreachable", "http_status": None, "redirects": [], "content_type": None, "excerpt_match": None, "excerpt_context": None, "error": None}
         try:
             if not allow_private: validate_url(url)
             if _robots_blocked(url, allow_private):
@@ -196,7 +214,10 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 row["verdict"] = "unverifiable"
             else:
                 needle, haystack = normalize(excerpt), normalize(text)
-                match = needle in haystack or difflib.SequenceMatcher(None, needle, haystack).ratio() >= 0.92
+                pos = haystack.find(needle)
+                match = pos >= 0 or difflib.SequenceMatcher(None, needle, haystack).ratio() >= 0.92
+                if pos >= 0: row["excerpt_context"] = _snippet(haystack, pos + len(needle) // 2)
+                else: row["excerpt_context"] = _closest_context(needle, haystack)
                 row["excerpt_match"] = bool(match)
                 row["verdict"] = "supported" if match else "unsupported"
         except Exception as exc:

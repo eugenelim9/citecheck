@@ -16,4 +16,6 @@ Saved `output.json` is the process stdout. `run.txt` records the exit code. Thes
 
 `unsupported` means the excerpt was not found in the retrieved text. It does not mean the sentence is false. The IANA page was fetched; that particular excerpt was absent.
 
+Note: the saved `output.json` files predate the optional `excerpt_context` field and were not regenerated; current runs add it next to `excerpt_match`.
+
 Not saved as a listing example: `example.com` failed in this environment with a local certificate error, and the English Wikipedia Python page returned HTTP 200 but exceeded the 1 MB response cap (`unreachable`).
