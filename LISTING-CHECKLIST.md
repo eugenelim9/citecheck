@@ -56,8 +56,8 @@ Pull requests must include a Glama listing backlink, checked before merge.[14] T
 | Step | Status |
 |---|---|
 | Paste-ready README line | DONE |
-| Glama listing and README backlink, required before merge | NEEDS-EUGENE |
-| Fork and open the pull request. Not opened here | NEEDS-BROWSER-LOGIN |
+| Glama listing and README backlink, required before merge: https://glama.ai/mcp/servers/eugenelim9/citecheck | DONE |
+| Fork and open the pull request: https://github.com/punkpeye/awesome-mcp-servers/pull/22212 (combined PR for both servers, opened 2026-12-08) | OPEN |
 | `awesome-remote-mcp-servers` | CLOSED for this server |
 
 ## PyPI
