@@ -26,7 +26,7 @@ Name: `io.github.eugenelim9/citecheck`
 
 Description (76 characters): Checks whether a cited excerpt appears on a public page. Not a fact checker.
 
-Package, after PyPI publish only: `astropunch-citecheck` 0.1.0 on `https://pypi.org`, stdio, runtime hint `uvx`.
+Package (published to PyPI 2026-12-08): `astropunch-citecheck` 0.1.0 on `https://pypi.org`, stdio, runtime hint `uvx`.
 
 ## Glama
 

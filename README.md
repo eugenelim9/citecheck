@@ -6,7 +6,7 @@ It is an evidence-presence check, **not** a fact checker, source-quality evaluat
 
 ## 30-second start
 
-Python 3.10+, no third-party dependencies. Not on PyPI yet, so install from a clone:
+Python 3.10+, no third-party dependencies. On PyPI as `astropunch-citecheck` (`uvx astropunch-citecheck` or `pip install astropunch-citecheck`), or install from a clone:
 
 ```sh
 git clone https://github.com/eugenelim9/citecheck && cd citecheck
@@ -40,7 +40,7 @@ python -m pip install .
 
 That installs console scripts `citecheck`, `citecheck-mcp`, and `astropunch-citecheck` (the last one starts the MCP server, so a future `uvx astropunch-citecheck` can launch it). After install they are on `PATH`; the working directory does not need to be this repo.
 
-Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name prepared here is `astropunch-citecheck`. It is not on PyPI yet.
+Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name is `astropunch-citecheck` (0.1.0 is on PyPI).
 
 From a checkout, without installing:
 
@@ -195,4 +195,4 @@ A model-based checker can be wrong in the same ways as the model it checks. A pl
 Paraphrase checking, truth scoring, PDFs, JS-rendered sites, authenticated pages.
 
 ### Honest limits
-Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss. Not on PyPI yet.
+Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss.
