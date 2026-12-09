@@ -12,8 +12,8 @@ The quickstart steps are install the publisher, authenticate, and publish; they 
 |---|---|
 | `server.json` for `io.github.eugenelim9/citecheck`, description 76 characters (limit 100), stdio package `astropunch-citecheck` 0.1.0 | DONE |
 | `<!-- mcp-name: io.github.eugenelim9/citecheck -->` in README, required for PyPI ownership proof | DONE |
-| Publish `astropunch-citecheck` 0.1.0 to PyPI first. The registry hosts metadata, not the package, and checks the README marker | NEEDS-EUGENE |
-| `mcp-publisher login github` device flow at https://github.com/login/device, then `mcp-publisher publish` | NEEDS-BROWSER-LOGIN |
+| Publish `astropunch-citecheck` 0.1.0 to PyPI first. The registry hosts metadata, not the package, and checks the README marker | DONE (PyPI /json 200) |
+| `mcp-publisher login github` device flow at https://github.com/login/device, then `mcp-publisher publish` | DONE (published 2026-12-08; registry API search returns io.github.eugenelim9/citecheck 0.1.0) |
 
 `mcp-publisher login github` cannot currently publish to an organization namespace.[3] Do not publish until the PyPI release exists; package validation will fail without the marker.[1][2]
 
@@ -85,7 +85,7 @@ Acceptable use forbids impersonation, malware, and deceptive promotion.[21] The 
 | Step | Status |
 |---|---|
 | PyPI account, 2FA, then publish `astropunch-citecheck` 0.1.0 | NEEDS-BROWSER-LOGIN |
-| GitHub device login, then `mcp-publisher publish` | NEEDS-BROWSER-LOGIN |
+| GitHub device login, then `mcp-publisher publish` | DONE |
 | Glama sign-in, submit the repo, claim it, then add the badge | NEEDS-BROWSER-LOGIN |
 | Fork `punkpeye/awesome-mcp-servers` and open one pull request after the Glama link exists | NEEDS-BROWSER-LOGIN |
 | Smithery, mcp.so free form, and PulseMCP submit form | CLOSED |
