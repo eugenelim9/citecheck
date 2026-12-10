@@ -195,4 +195,4 @@ A model-based checker can be wrong in the same ways as the model it checks. A pl
 Paraphrase checking, truth scoring, PDFs, JS-rendered sites, authenticated pages.
 
 ### Honest limits
-Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss.
+Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss. Each URL is fetched once per run (every excerpt on it reuses the page), and page requests to the same host are spaced at least 1 s apart (`MIN_HOST_INTERVAL`; override with `min_host_interval=` in `verify_citations`). Some hosts (e.g. court sites) still block after a few requests: HTTP 403/429 is reported as `unreachable` with error `blocked or rate-limited (HTTP 403)`, never as `unsupported`, so retry later or from a different network.

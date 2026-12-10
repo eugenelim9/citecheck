@@ -4,6 +4,7 @@ import html
 import ipaddress
 import re
 import socket
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,6 +15,9 @@ MAX_BYTES = 1_000_000
 TIMEOUT = 8
 USER_AGENT = "citecheck/0.1 (+evidence verification; robots-aware)"
 _ROBOTS_LIMIT = 500 * 1024
+MIN_HOST_INTERVAL = 1.0  # seconds between page requests to the same host
+_clock = time.monotonic
+_sleep = time.sleep
 
 
 def _product_token(value):
@@ -231,30 +235,61 @@ def _closest_context(needle, haystack):
     start = m.b - m.a
     return _snippet(haystack, start + len(needle) // 2)
 
-def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_private=False):
-    """Return per-URL status and excerpt evidence. allow_private exists for local tests only."""
+class _Blocked(Exception):
+    http_status = None
+    def __init__(self, code):
+        super().__init__(f"blocked or rate-limited (HTTP {code})")
+        self.http_status = code
+
+def _fetch(url, timeout, max_bytes, allow_private, pace, cache):
+    """Fetch url once per run (success or failure); pace requests per host."""
+    if url in cache:
+        hit = cache[url]
+        if isinstance(hit, BaseException): raise hit
+        return hit
+    try:
+        if not allow_private: validate_url(url)
+        if _robots_blocked(url, allow_private): raise RobotsBlocked()
+        host = urllib.parse.urlsplit(url).netloc.lower()
+        last = pace["last"].get(host)
+        if last is not None and pace["interval"] > 0:
+            wait = pace["interval"] - (_clock() - last)
+            if wait > 0: _sleep(wait)
+        pace["last"][host] = _clock()
+        opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private, check_robots=True))
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with opener.open(req, timeout=timeout) as response:
+                status, ctype, final = response.status, response.headers.get("Content-Type"), response.geturl()
+                if status >= 400: raise urllib.error.HTTPError(url, status, "HTTP error", response.headers, None)
+                data = response.read(max_bytes + 1)
+        finally:
+            pace["last"][host] = _clock()
+        if len(data) > max_bytes: raise ValueError("response exceeds size cap")
+        result = (status, ctype, [final] if final != url else [], data.decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        err = _Blocked(exc.code) if exc.code in (403, 429) else exc
+        cache[url] = err
+        raise err
+    except BaseException as exc:
+        cache[url] = exc
+        raise
+    cache[url] = result
+    return result
+
+def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_private=False, min_host_interval=None):
+    """Return per-URL status and excerpt evidence. allow_private exists for local tests only.
+
+    Each URL is fetched once per call; page requests to one host are spaced >= min_host_interval seconds (default MIN_HOST_INTERVAL)."""
     output = []
+    cache = {}
+    pace = {"last": {}, "interval": MIN_HOST_INTERVAL if min_host_interval is None else min_host_interval}
     for entry in citations:
         url, excerpt = entry.get("url", ""), entry.get("excerpt") or entry.get("quote")
         row = {"url": url, "verdict": "unreachable", "http_status": None, "redirects": [], "content_type": None, "excerpt_match": None, "excerpt_context": None, "error": None}
         try:
-            if not allow_private: validate_url(url)
-            if _robots_blocked(url, allow_private):
-                row["verdict"] = "unverifiable: blocked by robots.txt"
-                output.append(row)
-                continue
-            opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private, check_robots=True))
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with opener.open(req, timeout=timeout) as response:
-                row["http_status"] = response.status
-                row["content_type"] = response.headers.get("Content-Type")
-                row["redirects"] = [x for x in response.geturl().split() if False]
-                final = response.geturl()
-                if final != url: row["redirects"] = [final]
-                if response.status >= 400: raise urllib.error.HTTPError(url, response.status, "HTTP error", response.headers, None)
-                data = response.read(max_bytes + 1)
-            if len(data) > max_bytes: raise ValueError("response exceeds size cap")
-            text = data.decode("utf-8", errors="replace")
+            status, ctype, redirects, text = _fetch(url, timeout, max_bytes, allow_private, pace, cache)
+            row["http_status"], row["content_type"], row["redirects"] = status, ctype, list(redirects)
             if not excerpt:
                 row["verdict"] = "unverifiable"
             else:
@@ -271,6 +306,8 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 row["verdict"] = "supported" if match else "unsupported"
         except RobotsBlocked:
             row["verdict"] = "unverifiable: blocked by robots.txt"
+        except _Blocked as exc:
+            row["http_status"], row["error"] = exc.http_status, str(exc)
         except Exception as exc:
             row["error"] = str(exc)
         output.append(row)
