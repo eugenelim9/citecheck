@@ -44,7 +44,21 @@ def validate_url(url):
         raise ValueError("private or non-public network address blocked")
 
 def normalize(text):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text)).strip().casefold()
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text))
+    # Inline tags become spaces; drop the gap they leave next to punctuation.
+    text = re.sub(r"\s+([)\]}.,;:!?])", r"", text)
+    text = re.sub(r"([(\[{])\s+", r"", text)
+    return text.strip().casefold()
+
+SIMILARITY_THRESHOLD = 0.92
+_PAYWALL_RE = re.compile(r"subscribe to continue|(?:class|id)\s*=\s*[\"'][^\"']*paywall", re.I)
+
+def _window_similarity(needle, haystack):
+    """Ratio of needle against the haystack window aligned on its longest common block."""
+    m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
+    if m.size < 5: return 0.0
+    start = max(0, m.b - m.a)
+    return difflib.SequenceMatcher(None, needle, haystack[start:start + len(needle)]).ratio()
 
 def _pattern_matches(pattern, path):
     """Prefix match from the start of the path. '*' is any run; a final '$' anchors the end."""
@@ -210,12 +224,14 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
             text = data.decode("utf-8", errors="replace")
             if not excerpt:
                 row["verdict"] = "unverifiable"
-            elif "subscribe to continue" in text.casefold() or "paywall" in text.casefold():
-                row["verdict"] = "unverifiable"
             else:
                 needle, haystack = normalize(excerpt), normalize(text)
                 pos = haystack.find(needle)
-                match = pos >= 0 or difflib.SequenceMatcher(None, needle, haystack).ratio() >= 0.92
+                match = pos >= 0 or _window_similarity(needle, haystack) >= SIMILARITY_THRESHOLD
+                if not match and _PAYWALL_RE.search(text):
+                    row["verdict"] = "unverifiable"
+                    output.append(row)
+                    continue
                 if pos >= 0: row["excerpt_context"] = _snippet(haystack, pos + len(needle) // 2)
                 else: row["excerpt_context"] = _closest_context(needle, haystack)
                 row["excerpt_match"] = bool(match)

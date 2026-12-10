@@ -35,6 +35,14 @@ class Handler(BaseHTTPRequestHandler):
             body, code = ("<p>" + "lorem ipsum " * 60 + "needle phrase " + "dolor sit " * 60 + "</p>").encode(), 200
         elif self.path == "/pay":
             body, code = b"<html>Subscribe to continue reading</html>", 200
+        elif self.path == "/tagged":
+            body, code = b'<p>specified by RFC 7159 (which obsoletes <a href="x">RFC 4627</a>) and by ECMA-404</p>', 200
+        elif self.path == "/longpage":
+            body, code = ("<p>" + "lorem ipsum dolor sit amet " * 80 + "The quick brown fox jumps over the lazy dog near the river bank today. " + "consectetur adipiscing elit " * 80 + "</p>").encode(), 200
+        elif self.path == "/aboutpaywalls":
+            body, code = b"<p>An essay about the paywall debate in news. Readers hate every paywall.</p>", 200
+        elif self.path == "/realwall":
+            body, code = b'<div class="paywall">Subscribe to read more</div><p>teaser</p>', 200
         elif self.path == "/redirect":
             self.send_response(302); self.send_header("Location", "/ok"); self.end_headers(); return
         else:
@@ -94,6 +102,24 @@ class TestVerify(unittest.TestCase):
         item = verify_citations([{"url": self.base + "/redirect"}], allow_private=True)["citations"][0]
         self.assertEqual(item["verdict"], "unverifiable")
         self.assertEqual(item["redirects"], [self.base + "/ok"])
+    def test_tag_boundary_punctuation_matches(self):
+        item = verify_citations([{"url": self.base + "/tagged", "excerpt": "specified by RFC 7159 (which obsoletes RFC 4627) and by ECMA-404"}], allow_private=True)["citations"][0]
+        self.assertEqual(item["verdict"], "supported")
+    def test_similarity_fallback_fires_on_long_page(self):
+        near = "The quick brown fox jumps over the lazy dog near the river bnk today."
+        item = verify_citations([{"url": self.base + "/longpage", "excerpt": near}], allow_private=True)["citations"][0]
+        self.assertEqual(item["verdict"], "supported")
+    def test_similarity_fallback_rejects_different_text_on_long_page(self):
+        item = verify_citations([{"url": self.base + "/longpage", "excerpt": "A slow green turtle walks under the tall mountain peak slowly."}], allow_private=True)["citations"][0]
+        self.assertEqual(item["verdict"], "unsupported")
+    def test_page_mentioning_paywall_is_not_unverifiable(self):
+        hit = verify_citations([{"url": self.base + "/aboutpaywalls", "excerpt": "Readers hate every paywall."}], allow_private=True)["citations"][0]
+        miss = verify_citations([{"url": self.base + "/aboutpaywalls", "excerpt": "Cats live on Mars"}], allow_private=True)["citations"][0]
+        self.assertEqual(hit["verdict"], "supported")
+        self.assertEqual(miss["verdict"], "unsupported")
+    def test_real_paywall_marker_still_unverifiable_when_no_match(self):
+        item = verify_citations([{"url": self.base + "/realwall", "excerpt": "full article text here"}], allow_private=True)["citations"][0]
+        self.assertEqual(item["verdict"], "unverifiable")
     def test_private_url_blocked(self):
         item = verify_citations([{"url": "http://127.0.0.1/"}])["citations"][0]
         self.assertEqual(item["verdict"], "unreachable")
