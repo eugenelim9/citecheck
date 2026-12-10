@@ -22,7 +22,7 @@ You get one JSON result per citation with a `verdict` (`supported`, `unsupported
 
 ## Verdicts
 
-- `supported`: excerpt matched normalized page text (exact substring, or a ≥0.92 similarity against a same-length window of page text; tag-boundary spacing around punctuation is normalized). This says nothing about whether the cited claim is true.
+- `supported`: excerpt matched normalized page text (exact substring, or a ≥0.92 similarity against a same-length window of page text, accepted only if numbers and negations (not/no/never/n't…) match exactly; tag-boundary spacing around punctuation is normalized). This says nothing about whether the cited claim is true.
 - `unsupported`: excerpt was not found. This does not prove a claim false; content may have changed, been truncated, or rendered in a form this tool cannot read.
 - `unverifiable`: page was fetched but no excerpt was supplied, or the excerpt was not found and the page carries a paywall marker (a `paywall` class/id or "subscribe to continue"). A page that merely mentions the word "paywall" is judged normally, and a found excerpt is always `supported`.
 - `unverifiable: blocked by robots.txt`: no page request is made. This is either a matching robots rule for the product token `citecheck`, or an unreachable `robots.txt` (HTTP 5xx or a network error). Matching is case-insensitive. `User-agent: citecheck`, `CiteCheck`, and `citecheck/0.1` all match; the version after `/` is ignored. `cite` and `citecheckbot` do not.
@@ -87,7 +87,7 @@ Output (illustrative schema; actual verdict depends on the live page):
 }
 ```
 
-Use only public HTTP(S) URLs; private and non-public address ranges are rejected by default. Each response is capped at 1 MB and requests time out after 8 seconds.
+Use only public HTTP(S) URLs; private and non-public address ranges are rejected by default. Each response is capped at 1 MB and each network operation (connect/read) times out after 8 seconds; there is no total per-request deadline, so a server that drips bytes can hold a request longer.
 
 ## MCP (stdio)
 

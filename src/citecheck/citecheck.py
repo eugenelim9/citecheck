@@ -6,6 +6,7 @@ import socket
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from functools import lru_cache
 
 MAX_BYTES = 1_000_000
@@ -24,12 +25,18 @@ def _product_token(value):
 
 _PRODUCT = _product_token(USER_AGENT)
 
+class RobotsBlocked(Exception):
+    """A redirect target's robots.txt disallows citecheck."""
+
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
-    def __init__(self, allow_private=False):
+    def __init__(self, allow_private=False, check_robots=False):
+        self.check_robots = check_robots
         self.allow_private = allow_private
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not self.allow_private:
             validate_url(newurl)
+        if self.check_robots and _robots_blocked(newurl, self.allow_private):
+            raise RobotsBlocked(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def validate_url(url):
@@ -46,19 +53,28 @@ def validate_url(url):
 def normalize(text):
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text))
     # Inline tags become spaces; drop the gap they leave next to punctuation.
-    text = re.sub(r"\s+([)\]}.,;:!?])", r"", text)
-    text = re.sub(r"([(\[{])\s+", r"", text)
+    text = re.sub(r"\s+([)\]}.,;:!?])", r"\1", text)
+    text = re.sub(r"([(\[{])\s+", r"\1", text)
     return text.strip().casefold()
 
 SIMILARITY_THRESHOLD = 0.92
 _PAYWALL_RE = re.compile(r"subscribe to continue|(?:class|id)\s*=\s*[\"'][^\"']*paywall", re.I)
+
+_NEGATIONS = {"not", "no", "never", "none", "nor", "cannot", "without", "neither"}
+
+def _guard_tokens(text):
+    """Numbers and negations: fuzzy matching must never paper over a change in these."""
+    toks = re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:'t)?", text)
+    return Counter(t for t in toks if t[0].isdigit() or t in _NEGATIONS or t.endswith("n't"))
 
 def _window_similarity(needle, haystack):
     """Ratio of needle against the haystack window aligned on its longest common block."""
     m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
     if m.size < 5: return 0.0
     start = max(0, m.b - m.a)
-    return difflib.SequenceMatcher(None, needle, haystack[start:start + len(needle)]).ratio()
+    window = haystack[start:start + len(needle)]
+    if _guard_tokens(needle) != _guard_tokens(window): return 0.0
+    return difflib.SequenceMatcher(None, needle, window).ratio()
 
 def _pattern_matches(pattern, path):
     """Prefix match from the start of the path. '*' is any run; a final '$' anchors the end."""
@@ -210,7 +226,7 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 row["verdict"] = "unverifiable: blocked by robots.txt"
                 output.append(row)
                 continue
-            opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private))
+            opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private, check_robots=True))
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with opener.open(req, timeout=timeout) as response:
                 row["http_status"] = response.status
@@ -236,6 +252,8 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 else: row["excerpt_context"] = _closest_context(needle, haystack)
                 row["excerpt_match"] = bool(match)
                 row["verdict"] = "supported" if match else "unsupported"
+        except RobotsBlocked:
+            row["verdict"] = "unverifiable: blocked by robots.txt"
         except Exception as exc:
             row["error"] = str(exc)
         output.append(row)
