@@ -63,6 +63,10 @@ Input:
 {"citations":[{"url":"https://example.org/report","excerpt":"The reported figure was 42 percent."}]}
 ```
 
+The CLI also accepts a bare array of citation objects. An empty array returns an
+empty result. If the input is not a citations array or an object containing one,
+the CLI writes a JSON error to stderr and exits with status 2.
+
 Output (illustrative schema; actual verdict depends on the live page):
 
 ```json
