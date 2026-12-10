@@ -48,8 +48,22 @@ def validate_url(url):
         addresses = {ipaddress.ip_address(p.hostname)}
     except ValueError:
         addresses = {ipaddress.ip_address(x[4][0]) for x in socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80))}
-    if any(not x.is_global for x in addresses):
+    if any(not _is_public(x) for x in addresses):
         raise ValueError("private or non-public network address blocked")
+
+def _is_public(addr):
+    """Global address, and no IPv4 hidden inside it that is not global.
+
+    ``is_global`` for 2002::/16 (6to4) differs between Python versions, so the
+    embedded IPv4 is checked explicitly.
+    """
+    if not addr.is_global:
+        return False
+    if addr.version == 6:
+        for embedded in (addr.ipv4_mapped, addr.sixtofour):
+            if embedded is not None and not embedded.is_global:
+                return False
+    return True
 
 def normalize(text):
     text = html.unescape(text)
