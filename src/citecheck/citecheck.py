@@ -90,12 +90,12 @@ def _guard_tokens(text):
 
 def _window_similarity(needle, haystack):
     """Ratio of needle against the haystack window aligned on its longest common block."""
-    m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
+    m = difflib.SequenceMatcher(None, needle, haystack, autojunk=False).find_longest_match(0, len(needle), 0, len(haystack))
     if m.size < 5: return 0.0
     start = max(0, m.b - m.a)
     window = haystack[start:start + len(needle)]
     if _guard_tokens(needle) != _guard_tokens(window): return 0.0
-    return difflib.SequenceMatcher(None, needle, window).ratio()
+    return difflib.SequenceMatcher(None, needle, window, autojunk=False).ratio()
 
 def _pattern_matches(pattern, path):
     """Prefix match from the start of the path. '*' is any run; a final '$' anchors the end."""
@@ -230,7 +230,7 @@ def _snippet(text, center, cap=CONTEXT_CAP):
 
 def _closest_context(needle, haystack):
     """Context around the best-aligned window for needle, or None if nothing resembles it."""
-    m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
+    m = difflib.SequenceMatcher(None, needle, haystack, autojunk=False).find_longest_match(0, len(needle), 0, len(haystack))
     if m.size < 5: return None
     start = m.b - m.a
     return _snippet(haystack, start + len(needle) // 2)
