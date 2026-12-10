@@ -1,0 +1,8 @@
+{"citations":[
+ {"url":"https://docs.python.org/3/library/json.html","excerpt":"JSON (JavaScript Object Notation), specified by RFC 7159 (which obsoletes RFC 4627) and by ECMA-404, is a lightweight data interchange format inspired by JavaScript object literal syntax"},
+ {"url":"https://docs.python.org/3/library/json.html","excerpt":"The json module is the fastest way to parse data in Python and should always be preferred over third-party libraries"},
+ {"url":"https://docs.python.org/3/library/fastjson.html","excerpt":"fastjson provides a drop-in replacement for the json module"},
+ {"url":"https://www.rfc-editor.org/rfc/rfc9110.txt","excerpt":"The 404 (Not Found) status code indicates that the origin server did not find a current representation for the target resource or is not willing to disclose that one exists."},
+ {"url":"https://www.rfc-editor.org/rfc/rfc9110.txt","excerpt":"The 404 (Not Found) status code indicates that the target resource has been permanently deleted and will never be available again."},
+ {"url":"https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc.","excerpt":"cited non-existent cases"}
+]}

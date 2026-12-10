@@ -1,0 +1,69 @@
+{
+  "citations": [
+    {
+      "url": "https://docs.python.org/3/library/json.html",
+      "verdict": "supported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/html",
+      "excerpt_match": true,
+      "excerpt_context": "…ode: lib/json/__init__.py json (javascript object notation)\u0001 specified by rfc 7159 (which obsoletes rfc 4627\u0001 and by ecma-404\u0001 is a lightweight data interchange format inspired by javascript object literal syntax (although it is not a str…",
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/library/json.html",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/html",
+      "excerpt_match": false,
+      "excerpt_context": null,
+      "error": null
+    },
+    {
+      "url": "https://docs.python.org/3/library/fastjson.html",
+      "verdict": "unreachable",
+      "http_status": null,
+      "redirects": [],
+      "content_type": null,
+      "excerpt_match": null,
+      "excerpt_context": null,
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "verdict": "supported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": true,
+      "excerpt_context": "…ot found). 15.5.5. 404 not found the 404 (not found) status code indicates that the origin server did not find a current representation for the target resource or is not willing to disclose that one exists. a 404 status code does not indi…",
+      "error": null
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": false,
+      "excerpt_context": "…5.5.3. 402 payment required 15.5.4. 403 forbidden 15.5.5. 404 not found 15.5.6. 405 method not allowed 15.5.7. 406 not acceptable 15.5.8. 407 proxy authentication required 15.5.9. 408 request timeout 15.5.10. 409 conflict 15.5.11. 410 gon…",
+      "error": null
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Mata_v._Avianca,_Inc.",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/html; charset=UTF-8",
+      "excerpt_match": false,
+      "excerpt_context": null,
+      "error": null
+    }
+  ],
+  "limits": [
+    "Excerpt presence is not claim truth.",
+    "Unsupported means excerpt was not found, not that the claim is false.",
+    "Robots policy is checked before retrieval; server-side DNS rebinding remains a residual risk."
+  ]
+}

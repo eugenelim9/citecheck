@@ -40,7 +40,7 @@ python -m pip install .
 
 That installs console scripts `citecheck`, `citecheck-mcp`, and `astropunch-citecheck` (the last one starts the MCP server, so a future `uvx astropunch-citecheck` can launch it). After install they are on `PATH`; the working directory does not need to be this repo.
 
-Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name is `astropunch-citecheck` (0.1.0 is on PyPI).
+Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name is `astropunch-citecheck` (0.1.1 is on PyPI).
 
 From a checkout, without installing:
 
