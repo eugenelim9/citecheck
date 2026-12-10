@@ -1,5 +1,11 @@
 # citecheck
 
+[![PyPI](https://img.shields.io/pypi/v/astropunch-citecheck)](https://pypi.org/project/astropunch-citecheck/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![CI](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml/badge.svg)](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml)
+[![citecheck MCP server](https://glama.ai/mcp/servers/eugenelim9/citecheck/badges/score.svg)](https://glama.ai/mcp/servers/eugenelim9/citecheck)
+
 Check whether the page an AI agent cited actually contains the quoted text. A dependency-free Python CLI and stdio MCP server.
 
 It is an evidence-presence check, **not** a fact checker, source-quality evaluator, or truth score. A match does not mean a claim is true. A miss does not mean a claim is false.
@@ -12,6 +18,18 @@ Python 3.10+, no third-party dependencies. On PyPI as `astropunch-citecheck` (`u
 git clone https://github.com/eugenelim9/citecheck && cd citecheck
 python -m pip install .
 echo '{"citations":[{"url":"https://www.rfc-editor.org/rfc/rfc2606.txt","excerpt":"a few top level domain names are reserved"}]}' | citecheck
+```
+
+**As an MCP server, no install step** (needs [uv](https://docs.astral.sh/uv/)). `uvx astropunch-citecheck` starts the stdio server:
+
+```sh
+claude mcp add citecheck -- uvx astropunch-citecheck
+```
+
+Other clients (Claude Desktop, Cursor, `.mcp.json`):
+
+```json
+{ "mcpServers": { "citecheck": { "command": "uvx", "args": ["astropunch-citecheck"] } } }
 ```
 
 You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](examples/).
