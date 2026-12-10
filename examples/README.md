@@ -18,4 +18,6 @@ Saved `output.json` is the process stdout. `run.txt` records the exit code. Thes
 
 Note: the saved `output.json` files predate the optional `excerpt_context` field and were not regenerated; current runs add it next to `excerpt_match`.
 
+`04-agent-answer/citecheck-fix-0.1.2.json` is a live run of the `fix/0.1.2` branch (unreleased, so newer than PyPI 0.1.1) on 2026-12-10, regenerated after the control-character fix. It has no `` in `excerpt_context`. The earlier saved run showed the 0.1.1 defect and was removed.
+
 Not saved as a listing example: `example.com` failed in this environment with a local certificate error, and the English Wikipedia Python page returned HTTP 200 but exceeded the 1 MB response cap (`unreachable`).
