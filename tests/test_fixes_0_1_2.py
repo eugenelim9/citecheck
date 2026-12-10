@@ -43,6 +43,22 @@ class TestFixes(unittest.TestCase):
         self.assertEqual(self.check("<p>The committee did not approve the proposal yesterday.</p>", "The committee did approve the proposal yesterday.")["verdict"], "unsupported")
         self.assertEqual(self.check("<p>The committee didn't approve the proposal yesterday.</p>", "The committee did approve the proposal yesterday.")["verdict"], "unsupported")
 
+    def test_curly_apostrophe_and_entity_negation_not_supported(self):
+        ex = "The committee did approve the proposal yesterday."
+        for apos in ("’", "ʼ", "‘", "&rsquo;", "&#8217;", "&#x2019;"):
+            page = "<p>The committee didn%st approve the proposal yesterday.</p>" % apos
+            self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+
+    def test_curly_apostrophe_same_both_sides_supported(self):
+        t = "The committee didn’t approve the proposal yesterday."
+        self.assertEqual(self.check("<p>%s</p>" % t, t.replace("’", "'"))["verdict"], "supported")
+
+    def test_sign_flip_not_supported(self):
+        ex = "Profit changed 5 percent last year in total."
+        for sign in ("-", "−"):
+            page = "<p>Profit changed %s5 percent last year in total.</p>" % sign
+            self.assertEqual(self.check(page, ex)["verdict"], "unsupported", repr(sign))
+
     def test_tolerant_match_still_works(self):
         self.assertEqual(self.check("<p>Revenue grew 12 percent last year in total.</p>", "Revenue grew 12 percent last yeer in total.")["verdict"], "supported")
 

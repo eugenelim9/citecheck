@@ -1,5 +1,6 @@
 """Deterministic citation evidence checks; not a truth detector."""
 import difflib
+import html
 import ipaddress
 import re
 import socket
@@ -51,6 +52,8 @@ def validate_url(url):
         raise ValueError("private or non-public network address blocked")
 
 def normalize(text):
+    text = html.unescape(text)
+    text = text.translate({0x2019: "'", 0x02bc: "'", 0x2018: "'", 0x2212: "-"})
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text))
     # Inline tags become spaces; drop the gap they leave next to punctuation.
     text = re.sub(r"\s+([)\]}.,;:!?])", r"\1", text)
@@ -64,8 +67,8 @@ _NEGATIONS = {"not", "no", "never", "none", "nor", "cannot", "without", "neither
 
 def _guard_tokens(text):
     """Numbers and negations: fuzzy matching must never paper over a change in these."""
-    toks = re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:'t)?", text)
-    return Counter(t for t in toks if t[0].isdigit() or t in _NEGATIONS or t.endswith("n't"))
+    toks = re.findall(r"(?<![\w.,])-?\d+(?:[.,]\d+)*|[^\W\d_]+(?:'t)?", text)
+    return Counter(t for t in toks if t.lstrip('-')[:1].isdigit() or t in _NEGATIONS or t.endswith("n't"))
 
 def _window_similarity(needle, haystack):
     """Ratio of needle against the haystack window aligned on its longest common block."""
