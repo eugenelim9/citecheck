@@ -83,10 +83,16 @@ _PAYWALL_RE = re.compile(r"subscribe to continue|(?:class|id)\s*=\s*[\"'][^\"']*
 
 _NEGATIONS = {"not", "no", "never", "none", "nor", "cannot", "without", "neither"}
 
+_NUMBER_WORDS = set(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety "
+    "hundred thousand million billion trillion dozen half double triple "
+    "first second third fourth fifth sixth seventh eighth ninth tenth once twice thrice".split())
+
 def _guard_tokens(text):
-    """Numbers and negations: fuzzy matching must never paper over a change in these."""
+    """Numbers, number words and negations: fuzzy matching must never paper over a change in these."""
     toks = re.findall(r"(?<![\w.,])-?\d+(?:[.,]\d+)*|[^\W\d_]+(?:'t)?", text)
-    return Counter(t for t in toks if t.lstrip('-')[:1].isdigit() or t in _NEGATIONS or t.endswith("n't"))
+    return Counter(t for t in toks if t.lstrip('-')[:1].isdigit() or t in _NEGATIONS or t in _NUMBER_WORDS or t.endswith("n't"))
 
 def _window_similarity(needle, haystack):
     """Ratio of needle against the haystack window aligned on its longest common block."""
