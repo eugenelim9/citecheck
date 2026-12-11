@@ -1,5 +1,8 @@
 import unittest
-from .test_fixes_0_1_2 import TestFixes as _Base
+try:
+    from .test_fixes_0_1_2 import TestFixes as _Base
+except ImportError:  # CI runs discover -s tests (no package parent)
+    from test_fixes_0_1_2 import TestFixes as _Base
 
 
 def big_page():
