@@ -1,6 +1,9 @@
 """Near-miss table rows 1-7 (seo-quote-check-1210i-r1.md): one changed word must not match."""
 import unittest
-from tests.test_fixes_0_1_2 import serve
+try:
+    from test_fixes_0_1_2 import serve  # CI: discover -s tests
+except ImportError:
+    from tests.test_fixes_0_1_2 import serve
 from citecheck import verify_citations
 
 RFC = ("<pre>Copyright (C) The Internet Society (1999).  All Rights Reserved.\n"
