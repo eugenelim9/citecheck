@@ -36,6 +36,8 @@ You get one JSON result per citation with a `verdict` (`supported`, `unsupported
 
 **Honest limits:** no JavaScript rendering, no PDFs, no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
 
+Guide: [How to verify an LLM's citations with a script](https://astropunch.shop/blog/verify-llm-citations-check-mcp-tool-drift/) (real output from both tools).
+
 <!-- mcp-name: io.github.eugenelim9/citecheck -->
 
 ## Verdicts
