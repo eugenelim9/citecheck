@@ -1,0 +1,29 @@
+{
+  "citations": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "supported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": true,
+      "excerpt_context": "…st for it to be referencing a tld permanently reserved for such purposes. to safely satisfy these needs, four domain names are reserved as listed and described below..test.example.invalid.localhost \".test\" is recommended for use in testin…",
+      "error": null
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": false,
+      "excerpt_context": "…st for it to be referencing a tld permanently reserved for such purposes. to safely satisfy these needs, four domain names are reserved as listed and described below..test.example.invalid.localhost \".test\" is recommended for use in testin…",
+      "error": null
+    }
+  ],
+  "limits": [
+    "Excerpt presence is not claim truth.",
+    "Unsupported means excerpt was not found, not that the claim is false.",
+    "Robots policy is checked before retrieval; server-side DNS rebinding remains a residual risk."
+  ]
+}

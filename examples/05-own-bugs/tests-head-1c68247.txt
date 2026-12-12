@@ -1,0 +1,214 @@
+...tests\test_fixes_0_1_2.py:40: ResourceWarning: unclosed <socket.socket fd=368, family=2, type=1, proto=0, laddr=('127.0.0.1', 55172)>
+  self.assertEqual(self.check("<p>Revenue grew 12 percent last year in total.</p>", "Revenue grew 42 percent last year in total.")["verdict"], "unsupported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_autojunk.py:28: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55175)>
+  r = self.check(self.PAGE, "SHOULD NOT use the cached version for more than 48 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=804, family=2, type=1, proto=0, laddr=('127.0.0.1', 55178)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55182)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=804, family=2, type=1, proto=0, laddr=('127.0.0.1', 55185)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55189)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=804, family=2, type=1, proto=0, laddr=('127.0.0.1', 55192)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55196)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:54: ResourceWarning: unclosed <socket.socket fd=804, family=2, type=1, proto=0, laddr=('127.0.0.1', 55199)>
+  self.assertEqual(self.check("<p>%s</p>" % t, t.replace("’", "'"))["verdict"], "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:43: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55202)>
+  self.assertEqual(self.check("<p>The committee did not approve the proposal yesterday.</p>", "The committee did approve the proposal yesterday.")["verdict"], "unsupported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:44: ResourceWarning: unclosed <socket.socket fd=804, family=2, type=1, proto=0, laddr=('127.0.0.1', 55206)>
+  self.assertEqual(self.check("<p>The committee didn't approve the proposal yesterday.</p>", "The committee did approve the proposal yesterday.")["verdict"], "unsupported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_autojunk.py:32: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55209)>
+  r = self.check(self.PAGE, "SHOULD use the cached version for more than 24 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....<frozen importlib._bootstrap_external>:753: ResourceWarning: unclosed <socket.socket fd=804, family=2, type=1, proto=0, laddr=('127.0.0.1', 55212)>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap_external>:753: ResourceWarning: unclosed <socket.socket fd=760, family=2, type=1, proto=0, laddr=('127.0.0.1', 55213)>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<frozen importlib._bootstrap_external>:753: ResourceWarning: unclosed <socket.socket [closed] fd=680, family=2, type=1, proto=0>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:60: ResourceWarning: unclosed <socket.socket fd=684, family=2, type=1, proto=0, laddr=('127.0.0.1', 55217)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", repr(sign))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:60: ResourceWarning: unclosed <socket.socket fd=1100, family=2, type=1, proto=0, laddr=('127.0.0.1', 55220)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", repr(sign))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:63: ResourceWarning: unclosed <socket.socket fd=684, family=2, type=1, proto=0, laddr=('127.0.0.1', 55230)>
+  self.assertEqual(self.check("<p>Revenue grew 12 percent last year in total.</p>", "Revenue grew 12 percent last yeer in total.")["verdict"], "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_autojunk.py:24: ResourceWarning: unclosed <socket.socket fd=1100, family=2, type=1, proto=0, laddr=('127.0.0.1', 55233)>
+  r = self.check(self.PAGE, "SHOULD NOT use the cached verison for more than 24 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_autojunk.py:36: ResourceWarning: unclosed <socket.socket fd=768, family=2, type=1, proto=0, laddr=('127.0.0.1', 55236)>
+  r = self.check(self.PAGE, "SHOULD NOT use the cached version for more than 48 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......C:\Python312\Lib\urllib\request.py:581: ResourceWarning: unclosed <socket.socket fd=1100, family=2, type=1, proto=0, laddr=('127.0.0.1', 55239)>
+  skip = set()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:581: ResourceWarning: unclosed <socket.socket fd=1124, family=2, type=1, proto=0, laddr=('127.0.0.1', 55243)>
+  skip = set()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:581: ResourceWarning: unclosed <socket.socket fd=1184, family=2, type=1, proto=0, laddr=('127.0.0.1', 55246)>
+  skip = set()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:581: ResourceWarning: unclosed <socket.socket fd=1112, family=2, type=1, proto=0, laddr=('127.0.0.1', 55251)>
+  skip = set()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:581: ResourceWarning: unclosed <socket.socket fd=820, family=2, type=1, proto=0, laddr=('127.0.0.1', 55253)>
+  skip = set()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....C:\Python312\Lib\urllib\request.py:455: ResourceWarning: unclosed <socket.socket fd=1256, family=2, type=1, proto=0, laddr=('127.0.0.1', 55258)>
+  pass
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:455: ResourceWarning: unclosed <socket.socket fd=1104, family=2, type=1, proto=0, laddr=('127.0.0.1', 55260)>
+  pass
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:455: ResourceWarning: unclosed <socket.socket fd=1020, family=2, type=1, proto=0, laddr=('127.0.0.1', 55264)>
+  pass
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:455: ResourceWarning: unclosed <socket.socket fd=1276, family=2, type=1, proto=0, laddr=('127.0.0.1', 55270)>
+  pass
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\urllib\request.py:455: ResourceWarning: unclosed <socket.socket fd=744, family=2, type=1, proto=0, laddr=('127.0.0.1', 55274)>
+  pass
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............C:\Python312\Lib\ssl.py:518: ResourceWarning: unclosed <socket.socket [closed] fd=1332, family=2, type=1, proto=0>
+  for cert, encoding, trust in enum_certificates(storename):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\ssl.py:518: ResourceWarning: unclosed <socket.socket [closed] fd=1292, family=2, type=1, proto=0>
+  for cert, encoding, trust in enum_certificates(storename):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....tests\test_fetch_once.py:38: ResourceWarning: unclosed <socket.socket fd=532, family=2, type=1, proto=0, laddr=('127.0.0.1', 55299)>
+  s, hits = serve(status=code)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Python312\Lib\unittest\case.py:589: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 55305)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..C:\Python312\Lib\ssl.py:518: ResourceWarning: unclosed <socket.socket [closed] fd=1600, family=2, type=1, proto=0>
+  for cert, encoding, trust in enum_certificates(storename):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\ssl.py:518: ResourceWarning: unclosed <socket.socket fd=780, family=2, type=1, proto=0, laddr=('127.0.0.1', 55302)>
+  for cert, encoding, trust in enum_certificates(storename):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\ssl.py:518: ResourceWarning: unclosed <socket.socket [closed] fd=1444, family=2, type=1, proto=0>
+  for cert, encoding, trust in enum_certificates(storename):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\unittest\case.py:589: ResourceWarning: unclosed <socket.socket fd=1456, family=2, type=1, proto=0, laddr=('127.0.0.1', 55308)>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:40: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 63808)>
+  self.assertEqual(self.check("<p>Revenue grew 12 percent last year in total.</p>", "Revenue grew 42 percent last year in total.")["verdict"], "unsupported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=1456, family=2, type=1, proto=0, laddr=('127.0.0.1', 63812)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 63815)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=1456, family=2, type=1, proto=0, laddr=('127.0.0.1', 63818)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 63822)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=1456, family=2, type=1, proto=0, laddr=('127.0.0.1', 63825)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:50: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 63828)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", apos)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:54: ResourceWarning: unclosed <socket.socket fd=1456, family=2, type=1, proto=0, laddr=('127.0.0.1', 63832)>
+  self.assertEqual(self.check("<p>%s</p>" % t, t.replace("’", "'"))["verdict"], "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_fixes_0_1_2.py:43: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 63835)>
+  self.assertEqual(self.check("<p>The committee did not approve the proposal yesterday.</p>", "The committee did approve the proposal yesterday.")["verdict"], "unsupported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:44: ResourceWarning: unclosed <socket.socket fd=1456, family=2, type=1, proto=0, laddr=('127.0.0.1', 63838)>
+  self.assertEqual(self.check("<p>The committee didn't approve the proposal yesterday.</p>", "The committee did approve the proposal yesterday.")["verdict"], "unsupported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....tests\test_fixes_0_1_2.py:60: ResourceWarning: unclosed <socket.socket fd=736, family=2, type=1, proto=0, laddr=('127.0.0.1', 63846)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", repr(sign))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:60: ResourceWarning: unclosed <socket.socket fd=1656, family=2, type=1, proto=0, laddr=('127.0.0.1', 63850)>
+  self.assertEqual(self.check(page, ex)["verdict"], "unsupported", repr(sign))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.C:\Python312\Lib\email\_policybase.py:293: ResourceWarning: unclosed <socket.socket fd=1212, family=2, type=1, proto=0, laddr=('127.0.0.1', 55255)>
+  def header_source_parse(self, sourcelines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\email\_policybase.py:293: ResourceWarning: unclosed <socket.socket fd=1372, family=2, type=1, proto=0, laddr=('127.0.0.1', 55277)>
+  def header_source_parse(self, sourcelines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\email\_policybase.py:293: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=1, proto=0, laddr=('127.0.0.1', 63841)>
+  def header_source_parse(self, sourcelines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\email\_policybase.py:293: ResourceWarning: unclosed <socket.socket fd=1668, family=2, type=1, proto=0, laddr=('127.0.0.1', 63842)>
+  def header_source_parse(self, sourcelines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python312\Lib\email\_policybase.py:293: ResourceWarning: unclosed <socket.socket [closed] fd=1300, family=2, type=1, proto=0>
+  def header_source_parse(self, sourcelines):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_fixes_0_1_2.py:63: ResourceWarning: unclosed <socket.socket fd=736, family=2, type=1, proto=0, laddr=('127.0.0.1', 63853)>
+  self.assertEqual(self.check("<p>Revenue grew 12 percent last year in total.</p>", "Revenue grew 12 percent last yeer in total.")["verdict"], "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..tests\test_near_miss.py:44: ResourceWarning: unclosed <socket.socket fd=984, family=2, type=1, proto=0, laddr=('127.0.0.1', 63856)>
+  self.assertEqual(self.v(page, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:44: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63860)>
+  self.assertEqual(self.v(page, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:44: ResourceWarning: unclosed <socket.socket fd=984, family=2, type=1, proto=0, laddr=('127.0.0.1', 63863)>
+  self.assertEqual(self.v(page, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:44: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63867)>
+  self.assertEqual(self.v(page, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:45: ResourceWarning: unclosed <socket.socket fd=984, family=2, type=1, proto=0, laddr=('127.0.0.1', 63870)>
+  self.assertEqual(self.v(page, "The committee approved the plan after nine long meetings with twenty members present today"), "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:49: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63873)>
+  self.assertEqual(self.v(big, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:49: ResourceWarning: unclosed <socket.socket fd=1084, family=2, type=1, proto=0, laddr=('127.0.0.1', 63876)>
+  self.assertEqual(self.v(big, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_near_miss.py:36: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63879)>
+  self.assertEqual(self.v(RFC, "a few top-level domain names are reserved for use in private testing, as examples in documentation and the like"), "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=1364, family=2, type=1, proto=0, laddr=('127.0.0.1', 63883)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63887)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=1136, family=2, type=1, proto=0, laddr=('127.0.0.1', 63890)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63893)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=1136, family=2, type=1, proto=0, laddr=('127.0.0.1', 63896)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=1564, family=2, type=1, proto=0, laddr=('127.0.0.1', 63900)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 62 tests in 36.263s
+
+OK
+sys:1: ResourceWarning: unclosed <socket.socket fd=1348, family=2, type=1, proto=0, laddr=('127.0.0.1', 55279)>
+exit=0

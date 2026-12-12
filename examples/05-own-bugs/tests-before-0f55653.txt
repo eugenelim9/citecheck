@@ -1,0 +1,27 @@
+tests\test_autojunk.py:24: ResourceWarning: unclosed <socket.socket fd=364, family=2, type=1, proto=0, laddr=('127.0.0.1', 54932)>
+  r = self.check(self.PAGE, "SHOULD NOT use the cached verison for more than 24 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Ftests\test_autojunk.py:28: ResourceWarning: unclosed <socket.socket fd=480, family=2, type=1, proto=0, laddr=('127.0.0.1', 54936)>
+  r = self.check(self.PAGE, "SHOULD NOT use the cached version for more than 48 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_autojunk.py:32: ResourceWarning: unclosed <socket.socket fd=608, family=2, type=1, proto=0, laddr=('127.0.0.1', 54939)>
+  r = self.check(self.PAGE, "SHOULD use the cached version for more than 24 hours")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+======================================================================
+FAIL: test_typo_supported (tests.test_autojunk.TestAutojunk.test_typo_supported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_autojunk.py", line 25, in test_typo_supported
+    self.assertEqual(r["verdict"], "supported", r)
+AssertionError: 'unsupported' != 'supported'
+- unsupported
+? --
++ supported
+ : {'url': 'http://127.0.0.1:54932/p', 'verdict': 'unsupported', 'http_status': 200, 'redirects': [], 'content_type': 'text/html', 'excerpt_match': False, 'excerpt_context': None, 'error': None}
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.632s
+
+FAILED (failures=1)
+exit=1
