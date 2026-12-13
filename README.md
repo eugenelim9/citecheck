@@ -1,8 +1,8 @@
 # citecheck
 
 [![PyPI](https://img.shields.io/pypi/v/astropunch-citecheck)](https://pypi.org/project/astropunch-citecheck/)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://github.com/eugenelim9/citecheck/blob/main/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/eugenelim9/citecheck/blob/main/LICENSE)
 [![CI](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml/badge.svg)](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml)
 [![citecheck MCP server](https://glama.ai/mcp/servers/eugenelim9/citecheck/badges/score.svg)](https://glama.ai/mcp/servers/eugenelim9/citecheck)
 
@@ -32,7 +32,7 @@ Other clients (Claude Desktop, Cursor, `.mcp.json`):
 { "mcpServers": { "citecheck": { "command": "uvx", "args": ["astropunch-citecheck"] } } }
 ```
 
-You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](examples/).
+You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](https://github.com/eugenelim9/citecheck/tree/main/examples).
 
 **Honest limits:** no JavaScript rendering, no PDFs, no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
 
@@ -115,7 +115,7 @@ Launch `citecheck-mcp` (or `python -m citecheck.mcp_server` once the package is 
 
 ### Client config
 
-Most MCP clients (Claude Desktop, Claude Code `.mcp.json`, Cursor) use the same `mcpServers` entry. After `pip install .`, add this ([`examples/mcp-client-config.json`](examples/mcp-client-config.json)):
+Most MCP clients (Claude Desktop, Claude Code `.mcp.json`, Cursor) use the same `mcpServers` entry. After `pip install .`, add this ([`examples/mcp-client-config.json`](https://github.com/eugenelim9/citecheck/blob/main/examples/mcp-client-config.json)):
 
 ```json
 {
