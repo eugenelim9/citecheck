@@ -1,0 +1,10 @@
+name: citecheck
+on: [pull_request]
+jobs:
+  citations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: eugenelim9/citecheck@v0.1.2
+        with:
+          path: citations/*.json

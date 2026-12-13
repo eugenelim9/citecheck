@@ -40,6 +40,20 @@ Guide: [How to verify an LLM's citations with a script](https://astropunch.shop/
 
 <!-- mcp-name: io.github.eugenelim9/citecheck -->
 
+## Use in CI (GitHub Action)
+
+Fail a pull request when a cited excerpt is not found on the cited page. Put citation JSON (same format as the CLI) in your repo and add:
+
+```yaml
+- uses: eugenelim9/citecheck@v0.1.2
+  with:
+    path: citations/*.json   # space-separated files or globs
+    # fail-on: unsupported,unreachable   (default)
+    # version: "==0.1.2"                 (default: latest)
+```
+
+Each run writes a job summary table and an error annotation per failing citation. The CLI itself exits 0 whenever it can read the input, so the action does the failing, based on the verdicts you list in `fail-on` (add `unverifiable` to be stricter). Full example: [`examples/ci/citecheck.yml`](examples/ci/citecheck.yml). Needs network access on the runner. Same limits as the CLI: evidence presence, not truth. This action and its tests were written with AI assistance (AI-assisted, human-reviewed before release).
+
 ## Verdicts
 
 - `supported`: excerpt matched normalized page text (exact substring, or a ≥0.92 similarity against a same-length window of page text, accepted only if numbers and negations (not/no/never/n't…) match exactly; tag-boundary spacing around punctuation is normalized). This says nothing about whether the cited claim is true.
