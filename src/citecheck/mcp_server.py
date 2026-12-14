@@ -5,12 +5,19 @@ from . import verify_citations
 
 TOOL = {"name":"verify_citations", "description":"Fetch cited URLs and check optional excerpts; this does not assess claim truth.", "inputSchema":{"type":"object","properties":{"citations":{"type":"array","items":{"type":"object","properties":{"url":{"type":"string"},"excerpt":{"type":"string"}},"required":["url"]}}},"required":["citations"]}}
 
+def _version():
+    try:
+        from importlib.metadata import version
+        return version("astropunch-citecheck")
+    except Exception:
+        return "unknown"
+
 class InvalidParams(ValueError):
     """Invalid tool arguments supplied by the JSON-RPC caller."""
 
 def dispatch(message):
     method = message.get("method")
-    if method == "initialize": return {"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"citecheck","version":"0.1.0"}}
+    if method == "initialize": return {"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"citecheck","version":_version()}}
     if method == "tools/list": return {"tools":[TOOL]}
     if method == "tools/call" and message.get("params", {}).get("name") == "verify_citations":
         citations = message["params"].get("arguments", {}).get("citations")

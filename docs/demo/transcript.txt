@@ -1,0 +1,51 @@
+$ citecheck agent-citations.json
+{
+  "citations": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "supported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": true,
+      "excerpt_context": "…referencing a tld permanently reserved for such purposes. to safely satisfy these needs, four domain names are reserved as listed and described below..test.example.invalid.localhost \".test\" is recommended for use in testing of current or …",
+      "error": null
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": false,
+      "excerpt_context": "…....................5 1. introduction the global internet domain name system is documented in [rfc 1034, 1035, 1591] and numerous additional requests for comment. it defines a tree of names starting with root, \".\", immediately below which…",
+      "error": null
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": false,
+      "excerpt_context": "…n names are reserved as listed and described below..test.example.invalid.localhost \".test\" is recommended for use in testing of current or new dns related code. \".example\" is recommended for use in documentation or as examples. \".invalid\"…",
+      "error": null
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.txt",
+      "verdict": "unsupported",
+      "http_status": 200,
+      "redirects": [],
+      "content_type": "text/plain;charset=utf-8",
+      "excerpt_match": false,
+      "excerpt_context": "…. however, this document itself may not be modified in any way, such as by removing the copyright notice or references to the internet society or other internet organizations, except as needed for the purpose of developing internet standa…",
+      "error": null
+    }
+  ],
+  "limits": [
+    "Excerpt presence is not claim truth.",
+    "Unsupported means excerpt was not found, not that the claim is false.",
+    "Robots policy is checked before retrieval; server-side DNS rebinding remains a residual risk."
+  ]
+}
+[exit 0]

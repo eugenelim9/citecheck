@@ -7,7 +7,7 @@
       "redirects": [],
       "content_type": "text/html",
       "excerpt_match": true,
-      "excerpt_context": "…ode: lib/json/__init__.py json (javascript object notation)\u0001 specified by rfc 7159 (which obsoletes rfc 4627\u0001 and by ecma-404\u0001 is a lightweight data interchange format inspired by javascript object literal syntax (although it is not a str…",
+      "excerpt_context": "…ode: lib/json/__init__.py json (javascript object notation), specified by rfc 7159 (which obsoletes rfc 4627) and by ecma-404, is a lightweight data interchange format inspired by javascript object literal syntax (although it is not a str…",
       "error": null
     },
     {

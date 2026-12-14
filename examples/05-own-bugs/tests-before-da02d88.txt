@@ -1,0 +1,54 @@
+tests\test_near_miss.py:44: ResourceWarning: unclosed <socket.socket fd=388, family=2, type=1, proto=0, laddr=('127.0.0.1', 54942)>
+  self.assertEqual(self.v(page, ex), "unsupported", ex)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Ftests\test_near_miss.py:36: ResourceWarning: unclosed <socket.socket fd=776, family=2, type=1, proto=0, laddr=('127.0.0.1', 54945)>
+  self.assertEqual(self.v(RFC, "a few top-level domain names are reserved for use in private testing, as examples in documentation and the like"), "supported")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=744, family=2, type=1, proto=0, laddr=('127.0.0.1', 54948)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=776, family=2, type=1, proto=0, laddr=('127.0.0.1', 54954)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Ftests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=836, family=2, type=1, proto=0, laddr=('127.0.0.1', 54959)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=888, family=2, type=1, proto=0, laddr=('127.0.0.1', 55162)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=836, family=2, type=1, proto=0, laddr=('127.0.0.1', 55165)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests\test_near_miss.py:33: ResourceWarning: unclosed <socket.socket fd=888, family=2, type=1, proto=0, laddr=('127.0.0.1', 55168)>
+  self.assertEqual(self.v(RFC, ex), want)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+
+======================================================================
+FAIL: test_number_words (tests.test_near_miss.NearMiss.test_number_words)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_near_miss.py", line 44, in test_number_words
+    self.assertEqual(self.v(page, ex), "unsupported", ex)
+AssertionError: 'supported' != 'unsupported'
+- supported
++ unsupported
+? ++
+ : The committee approved the plan after ten long meetings with twenty members present today.
+
+======================================================================
+FAIL: test_rows (tests.test_near_miss.NearMiss.test_rows) (row=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\test_near_miss.py", line 33, in test_rows
+    self.assertEqual(self.v(RFC, ex), want)
+AssertionError: 'supported' != 'unsupported'
+- supported
++ unsupported
+? ++
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.403s
+
+FAILED (failures=2)
+exit=1

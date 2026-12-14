@@ -1,0 +1,6 @@
+{"citations": [
+  {"url": "https://www.rfc-editor.org/rfc/rfc2606.txt", "excerpt": "four domain names are reserved as listed and described below"},
+  {"url": "https://www.rfc-editor.org/rfc/rfc2606.txt", "excerpt": "is documented in [RFC 1034, 1035, 1951] and numerous additional Requests for Comment"},
+  {"url": "https://www.rfc-editor.org/rfc/rfc2606.txt", "excerpt": "\".test\" is not recommended for use in testing of current or new DNS related code"},
+  {"url": "https://www.rfc-editor.org/rfc/rfc2606.txt", "excerpt": "Registrars may sell .example names to the public after a review period"}
+]}

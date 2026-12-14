@@ -1,17 +1,23 @@
 """Deterministic citation evidence checks; not a truth detector."""
 import difflib
+import html
 import ipaddress
 import re
 import socket
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from functools import lru_cache
 
 MAX_BYTES = 1_000_000
 TIMEOUT = 8
 USER_AGENT = "citecheck/0.1 (+evidence verification; robots-aware)"
 _ROBOTS_LIMIT = 500 * 1024
+MIN_HOST_INTERVAL = 1.0  # seconds between page requests to the same host
+_clock = time.monotonic
+_sleep = time.sleep
 
 
 def _product_token(value):
@@ -24,12 +30,18 @@ def _product_token(value):
 
 _PRODUCT = _product_token(USER_AGENT)
 
+class RobotsBlocked(Exception):
+    """A redirect target's robots.txt disallows citecheck."""
+
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
-    def __init__(self, allow_private=False):
+    def __init__(self, allow_private=False, check_robots=False):
+        self.check_robots = check_robots
         self.allow_private = allow_private
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not self.allow_private:
             validate_url(newurl)
+        if self.check_robots and _robots_blocked(newurl, self.allow_private):
+            raise RobotsBlocked(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 def validate_url(url):
@@ -40,25 +52,56 @@ def validate_url(url):
         addresses = {ipaddress.ip_address(p.hostname)}
     except ValueError:
         addresses = {ipaddress.ip_address(x[4][0]) for x in socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80))}
-    if any(not x.is_global for x in addresses):
+    if any(not _is_public(x) for x in addresses):
         raise ValueError("private or non-public network address blocked")
 
+def _is_public(addr):
+    """Global address, and no IPv4 hidden inside it that is not global.
+
+    ``is_global`` for 2002::/16 (6to4) differs between Python versions, so the
+    embedded IPv4 is checked explicitly.
+    """
+    if not addr.is_global:
+        return False
+    if addr.version == 6:
+        for embedded in (addr.ipv4_mapped, addr.sixtofour):
+            if embedded is not None and not embedded.is_global:
+                return False
+    return True
+
 def normalize(text):
+    text = html.unescape(text)
+    text = text.translate({0x2019: "'", 0x02bc: "'", 0x2018: "'", 0x2212: "-"})
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text))
     # Inline tags become spaces; drop the gap they leave next to punctuation.
-    text = re.sub(r"\s+([)\]}.,;:!?])", r"", text)
-    text = re.sub(r"([(\[{])\s+", r"", text)
+    text = re.sub(r"\s+([)\]}.,;:!?])", r"\1", text)
+    text = re.sub(r"([(\[{])\s+", r"\1", text)
     return text.strip().casefold()
 
 SIMILARITY_THRESHOLD = 0.92
 _PAYWALL_RE = re.compile(r"subscribe to continue|(?:class|id)\s*=\s*[\"'][^\"']*paywall", re.I)
 
+_NEGATIONS = {"not", "no", "never", "none", "nor", "cannot", "without", "neither"}
+
+_NUMBER_WORDS = set(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety "
+    "hundred thousand million billion trillion dozen half double triple "
+    "first second third fourth fifth sixth seventh eighth ninth tenth once twice thrice".split())
+
+def _guard_tokens(text):
+    """Numbers, number words and negations: fuzzy matching must never paper over a change in these."""
+    toks = re.findall(r"(?<![\w.,])-?\d+(?:[.,]\d+)*|[^\W\d_]+(?:'t)?", text)
+    return Counter(t for t in toks if t.lstrip('-')[:1].isdigit() or t in _NEGATIONS or t in _NUMBER_WORDS or t.endswith("n't"))
+
 def _window_similarity(needle, haystack):
     """Ratio of needle against the haystack window aligned on its longest common block."""
-    m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
+    m = difflib.SequenceMatcher(None, needle, haystack, autojunk=False).find_longest_match(0, len(needle), 0, len(haystack))
     if m.size < 5: return 0.0
     start = max(0, m.b - m.a)
-    return difflib.SequenceMatcher(None, needle, haystack[start:start + len(needle)]).ratio()
+    window = haystack[start:start + len(needle)]
+    if _guard_tokens(needle) != _guard_tokens(window): return 0.0
+    return difflib.SequenceMatcher(None, needle, window, autojunk=False).ratio()
 
 def _pattern_matches(pattern, path):
     """Prefix match from the start of the path. '*' is any run; a final '$' anchors the end."""
@@ -193,35 +236,66 @@ def _snippet(text, center, cap=CONTEXT_CAP):
 
 def _closest_context(needle, haystack):
     """Context around the best-aligned window for needle, or None if nothing resembles it."""
-    m = difflib.SequenceMatcher(None, needle, haystack).find_longest_match(0, len(needle), 0, len(haystack))
+    m = difflib.SequenceMatcher(None, needle, haystack, autojunk=False).find_longest_match(0, len(needle), 0, len(haystack))
     if m.size < 5: return None
     start = m.b - m.a
     return _snippet(haystack, start + len(needle) // 2)
 
-def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_private=False):
-    """Return per-URL status and excerpt evidence. allow_private exists for local tests only."""
+class _Blocked(Exception):
+    http_status = None
+    def __init__(self, code):
+        super().__init__(f"blocked or rate-limited (HTTP {code})")
+        self.http_status = code
+
+def _fetch(url, timeout, max_bytes, allow_private, pace, cache):
+    """Fetch url once per run (success or failure); pace requests per host."""
+    if url in cache:
+        hit = cache[url]
+        if isinstance(hit, BaseException): raise hit
+        return hit
+    try:
+        if not allow_private: validate_url(url)
+        if _robots_blocked(url, allow_private): raise RobotsBlocked()
+        host = urllib.parse.urlsplit(url).netloc.lower()
+        last = pace["last"].get(host)
+        if last is not None and pace["interval"] > 0:
+            wait = pace["interval"] - (_clock() - last)
+            if wait > 0: _sleep(wait)
+        pace["last"][host] = _clock()
+        opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private, check_robots=True))
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with opener.open(req, timeout=timeout) as response:
+                status, ctype, final = response.status, response.headers.get("Content-Type"), response.geturl()
+                if status >= 400: raise urllib.error.HTTPError(url, status, "HTTP error", response.headers, None)
+                data = response.read(max_bytes + 1)
+        finally:
+            pace["last"][host] = _clock()
+        if len(data) > max_bytes: raise ValueError("response exceeds size cap")
+        result = (status, ctype, [final] if final != url else [], data.decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        err = _Blocked(exc.code) if exc.code in (403, 429) else exc
+        cache[url] = err
+        raise err
+    except BaseException as exc:
+        cache[url] = exc
+        raise
+    cache[url] = result
+    return result
+
+def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_private=False, min_host_interval=None):
+    """Return per-URL status and excerpt evidence. allow_private exists for local tests only.
+
+    Each URL is fetched once per call; page requests to one host are spaced >= min_host_interval seconds (default MIN_HOST_INTERVAL)."""
     output = []
+    cache = {}
+    pace = {"last": {}, "interval": MIN_HOST_INTERVAL if min_host_interval is None else min_host_interval}
     for entry in citations:
         url, excerpt = entry.get("url", ""), entry.get("excerpt") or entry.get("quote")
         row = {"url": url, "verdict": "unreachable", "http_status": None, "redirects": [], "content_type": None, "excerpt_match": None, "excerpt_context": None, "error": None}
         try:
-            if not allow_private: validate_url(url)
-            if _robots_blocked(url, allow_private):
-                row["verdict"] = "unverifiable: blocked by robots.txt"
-                output.append(row)
-                continue
-            opener = urllib.request.build_opener(SafeRedirect(allow_private=allow_private))
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with opener.open(req, timeout=timeout) as response:
-                row["http_status"] = response.status
-                row["content_type"] = response.headers.get("Content-Type")
-                row["redirects"] = [x for x in response.geturl().split() if False]
-                final = response.geturl()
-                if final != url: row["redirects"] = [final]
-                if response.status >= 400: raise urllib.error.HTTPError(url, response.status, "HTTP error", response.headers, None)
-                data = response.read(max_bytes + 1)
-            if len(data) > max_bytes: raise ValueError("response exceeds size cap")
-            text = data.decode("utf-8", errors="replace")
+            status, ctype, redirects, text = _fetch(url, timeout, max_bytes, allow_private, pace, cache)
+            row["http_status"], row["content_type"], row["redirects"] = status, ctype, list(redirects)
             if not excerpt:
                 row["verdict"] = "unverifiable"
             else:
@@ -236,6 +310,10 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 else: row["excerpt_context"] = _closest_context(needle, haystack)
                 row["excerpt_match"] = bool(match)
                 row["verdict"] = "supported" if match else "unsupported"
+        except RobotsBlocked:
+            row["verdict"] = "unverifiable: blocked by robots.txt"
+        except _Blocked as exc:
+            row["http_status"], row["error"] = exc.http_status, str(exc)
         except Exception as exc:
             row["error"] = str(exc)
         output.append(row)

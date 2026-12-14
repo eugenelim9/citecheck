@@ -1,5 +1,11 @@
 # citecheck
 
+[![PyPI](https://img.shields.io/pypi/v/astropunch-citecheck)](https://pypi.org/project/astropunch-citecheck/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://github.com/eugenelim9/citecheck/blob/main/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/eugenelim9/citecheck/blob/main/LICENSE)
+[![CI](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml/badge.svg)](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml)
+[![citecheck MCP server](https://glama.ai/mcp/servers/eugenelim9/citecheck/badges/score.svg)](https://glama.ai/mcp/servers/eugenelim9/citecheck)
+
 Check whether the page an AI agent cited actually contains the quoted text. A dependency-free Python CLI and stdio MCP server.
 
 It is an evidence-presence check, **not** a fact checker, source-quality evaluator, or truth score. A match does not mean a claim is true. A miss does not mean a claim is false.
@@ -14,15 +20,51 @@ python -m pip install .
 echo '{"citations":[{"url":"https://www.rfc-editor.org/rfc/rfc2606.txt","excerpt":"a few top level domain names are reserved"}]}' | citecheck
 ```
 
-You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](examples/).
+**As an MCP server, no install step** (needs [uv](https://docs.astral.sh/uv/)). `uvx astropunch-citecheck` starts the stdio server:
+
+```sh
+claude mcp add citecheck -- uvx astropunch-citecheck
+```
+
+Other clients (Claude Desktop, Cursor, `.mcp.json`):
+
+```json
+{ "mcpServers": { "citecheck": { "command": "uvx", "args": ["astropunch-citecheck"] } } }
+```
+
+You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](https://github.com/eugenelim9/citecheck/tree/main/examples).
 
 **Honest limits:** no JavaScript rendering, no PDFs, no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
 
+## Demo: three ways an agent mis-quotes a page
+
+Four citations an agent might write about RFC 2606. One quote is real. The others change a digit (`1591` to `1951`), add a "not", or invent the sentence. All four point at a page that loads fine (HTTP 200), so a link checker passes them; citecheck finds only the real quote.
+
+![citecheck demo: one real quote supported; a changed digit, an added "not" and an invented sentence are unsupported, all on an HTTP 200 page](https://raw.githubusercontent.com/eugenelim9/citecheck/main/docs/demo/demo.gif)
+
+Rendered from a real run of 0.1.2 ([`docs/demo/transcript.txt`](https://github.com/eugenelim9/citecheck/blob/main/docs/demo/transcript.txt), 2026-12-14 UTC) with the JSON trimmed to the verdict. Reproduce it with `bash docs/demo/run_demo.sh` (needs network). On the same input, 0.1.1 marks the changed-digit quote `supported` ([`docs/demo/pypi-0.1.1-output.json`](https://github.com/eugenelim9/citecheck/blob/main/docs/demo/pypi-0.1.1-output.json)); 0.1.2 requires numbers and negations to match exactly.
+
+Guide: [How to verify an LLM's citations with a script](https://astropunch.shop/blog/verify-llm-citations-check-mcp-tool-drift/) (real output from both tools).
+
 <!-- mcp-name: io.github.eugenelim9/citecheck -->
+
+## Use in CI (GitHub Action)
+
+Fail a pull request when a cited excerpt is not found on the cited page. Put citation JSON (same format as the CLI) in your repo and add:
+
+```yaml
+- uses: eugenelim9/citecheck@v0.1.2
+  with:
+    path: citations/*.json   # space-separated files or globs
+    # fail-on: unsupported,unreachable   (default)
+    # version: "==0.1.2"                 (default: latest)
+```
+
+Each run writes a job summary table and an error annotation per failing citation. The CLI itself exits 0 whenever it can read the input, so the action does the failing, based on the verdicts you list in `fail-on` (add `unverifiable` to be stricter). Full example: [`examples/ci/citecheck.yml`](examples/ci/citecheck.yml). Needs network access on the runner. Same limits as the CLI: evidence presence, not truth. This action and its tests were written with AI assistance (AI-assisted, human-reviewed before release).
 
 ## Verdicts
 
-- `supported`: excerpt matched normalized page text (exact substring, or a ≥0.92 similarity against a same-length window of page text; tag-boundary spacing around punctuation is normalized). This says nothing about whether the cited claim is true.
+- `supported`: excerpt matched normalized page text (exact substring, or a ≥0.92 similarity against a same-length window of page text, accepted only if numbers and negations (not/no/never/n't…) match exactly; tag-boundary spacing around punctuation is normalized). This says nothing about whether the cited claim is true.
 - `unsupported`: excerpt was not found. This does not prove a claim false; content may have changed, been truncated, or rendered in a form this tool cannot read.
 - `unverifiable`: page was fetched but no excerpt was supplied, or the excerpt was not found and the page carries a paywall marker (a `paywall` class/id or "subscribe to continue"). A page that merely mentions the word "paywall" is judged normally, and a found excerpt is always `supported`.
 - `unverifiable: blocked by robots.txt`: no page request is made. This is either a matching robots rule for the product token `citecheck`, or an unreachable `robots.txt` (HTTP 5xx or a network error). Matching is case-insensitive. `User-agent: citecheck`, `CiteCheck`, and `citecheck/0.1` all match; the version after `/` is ignored. `cite` and `citecheckbot` do not.
@@ -38,9 +80,9 @@ Python 3.10+ and no third-party runtime dependencies. From this repository:
 python -m pip install .
 ```
 
-That installs console scripts `citecheck`, `citecheck-mcp`, and `astropunch-citecheck` (the last one starts the MCP server, so a future `uvx astropunch-citecheck` can launch it). After install they are on `PATH`; the working directory does not need to be this repo.
+That installs console scripts `citecheck`, `citecheck-mcp`, and `astropunch-citecheck` (the last one starts the MCP server, so `uvx astropunch-citecheck` launches it). After install they are on `PATH`; the working directory does not need to be this repo.
 
-Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name is `astropunch-citecheck` (0.1.1 is on PyPI).
+Do not `pip install citecheck` for this tool. That PyPI name already belongs to an unrelated project. The distribution name is `astropunch-citecheck` (0.1.2 once released; 0.1.1 is on PyPI).
 
 From a checkout, without installing:
 
@@ -91,7 +133,7 @@ Output (illustrative schema; actual verdict depends on the live page):
 }
 ```
 
-Use only public HTTP(S) URLs; private and non-public address ranges are rejected by default. Each response is capped at 1 MB and requests time out after 8 seconds.
+Use only public HTTP(S) URLs; private and non-public address ranges are rejected by default. Each response is capped at 1 MB and each network operation (connect/read) times out after 8 seconds; there is no total per-request deadline, so a server that drips bytes can hold a request longer.
 
 ## MCP (stdio)
 
@@ -99,7 +141,7 @@ Launch `citecheck-mcp` (or `python -m citecheck.mcp_server` once the package is 
 
 ### Client config
 
-Most MCP clients (Claude Desktop, Claude Code `.mcp.json`, Cursor) use the same `mcpServers` entry. After `pip install .`, add this ([`examples/mcp-client-config.json`](examples/mcp-client-config.json)):
+Most MCP clients (Claude Desktop, Claude Code `.mcp.json`, Cursor) use the same `mcpServers` entry. After `pip install .`, add this ([`examples/mcp-client-config.json`](https://github.com/eugenelim9/citecheck/blob/main/examples/mcp-client-config.json)):
 
 ```json
 {
@@ -199,4 +241,4 @@ A model-based checker can be wrong in the same ways as the model it checks. A pl
 Paraphrase checking, truth scoring, PDFs, JS-rendered sites, authenticated pages.
 
 ### Honest limits
-Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss.
+Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss. Each URL is fetched once per run (every excerpt on it reuses the page), and page requests to the same host are spaced at least 1 s apart (`MIN_HOST_INTERVAL`; override with `min_host_interval=` in `verify_citations`). Some hosts (e.g. court sites) still block after a few requests: HTTP 403/429 is reported as `unreachable` with error `blocked or rate-limited (HTTP 403)`, never as `unsupported`, so retry later or from a different network.
