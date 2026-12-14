@@ -36,6 +36,14 @@ You get one JSON result per citation with a `verdict` (`supported`, `unsupported
 
 **Honest limits:** no JavaScript rendering, no PDFs, no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
 
+## Demo: three ways an agent mis-quotes a page
+
+Four citations an agent might write about RFC 2606. One quote is real. The others change a digit (`1591` to `1951`), add a "not", or invent the sentence. All four point at a page that loads fine (HTTP 200), so a link checker passes them; citecheck finds only the real quote.
+
+![citecheck demo: one real quote supported; a changed digit, an added "not" and an invented sentence are unsupported, all on an HTTP 200 page](https://raw.githubusercontent.com/eugenelim9/citecheck/main/docs/demo/demo.gif)
+
+Rendered from a real run of 0.1.2 ([`docs/demo/transcript.txt`](https://github.com/eugenelim9/citecheck/blob/main/docs/demo/transcript.txt), 2026-12-14 UTC) with the JSON trimmed to the verdict. Reproduce it with `bash docs/demo/run_demo.sh` (needs network). On the same input, 0.1.1 marks the changed-digit quote `supported` ([`docs/demo/pypi-0.1.1-output.json`](https://github.com/eugenelim9/citecheck/blob/main/docs/demo/pypi-0.1.1-output.json)); 0.1.2 requires numbers and negations to match exactly.
+
 Guide: [How to verify an LLM's citations with a script](https://astropunch.shop/blog/verify-llm-citations-check-mcp-tool-drift/) (real output from both tools).
 
 <!-- mcp-name: io.github.eugenelim9/citecheck -->
