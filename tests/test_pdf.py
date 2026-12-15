@@ -100,6 +100,13 @@ class TestPdf(unittest.TestCase):
         self.assertEqual(item["verdict"], "unverifiable")
         self.assertIn("PDF", item["error"])
 
+    @unittest.skipUnless(HAVE_PYPDF, "pypdf not installed")
+    def test_pdf_over_page_cap_fails_closed(self):
+        with patch.object(core, "MAX_PDF_PAGES", 0):
+            item = self.check("/doc.pdf", "Evidence says the sky is blue.")
+        self.assertEqual(item["verdict"], "unverifiable")
+        self.assertIn("pages", item["error"])
+
     def test_missing_pypdf_gives_install_hint_and_unverifiable(self):
         with patch.dict("sys.modules", {"pypdf": None}):
             item = self.check("/doc.pdf", "Evidence says the sky is blue.")

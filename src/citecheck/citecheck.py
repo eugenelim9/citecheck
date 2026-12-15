@@ -14,6 +14,7 @@ from collections import Counter
 from functools import lru_cache
 
 MAX_BYTES = 1_000_000
+MAX_PDF_PAGES = 200  # untrusted PDFs: refuse (fail closed) above this page count
 TIMEOUT = 8
 USER_AGENT = "citecheck/0.1 (+evidence verification; robots-aware)"
 _ROBOTS_LIMIT = 500 * 1024
@@ -265,6 +266,8 @@ def pdf_to_text(data):
         reader = pypdf.PdfReader(io.BytesIO(data))
         if reader.is_encrypted:
             raise _Unreadable("PDF is encrypted; text not extracted")
+        if len(reader.pages) > MAX_PDF_PAGES:
+            raise _Unreadable(f"PDF has more than {MAX_PDF_PAGES} pages; not parsed")
         text = " ".join((page.extract_text() or "") for page in reader.pages)
     except _Unreadable:
         raise
