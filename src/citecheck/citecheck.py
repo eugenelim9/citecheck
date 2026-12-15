@@ -5,6 +5,7 @@ import io
 import ipaddress
 import re
 import socket
+import unicodedata
 import time
 import urllib.error
 import urllib.parse
@@ -70,8 +71,12 @@ def _is_public(addr):
                 return False
     return True
 
+_CJK_PUNCT = {0x3002: ".", 0xff61: ".", 0x3001: ",", 0xff64: ",", 0xff0e: ".", 0xff0c: ","}
+
 def normalize(text):
     text = html.unescape(text)
+    # NFKC folds full-width forms (． ， －, digits, ideographic space); the map covers CJK marks NFKC leaves.
+    text = unicodedata.normalize("NFKC", text).translate(_CJK_PUNCT)
     text = text.translate({0x2019: "'", 0x02bc: "'", 0x2018: "'", 0x2212: "-"})
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", text))
     # Inline tags become spaces; drop the gap they leave next to punctuation.
