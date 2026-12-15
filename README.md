@@ -34,7 +34,9 @@ Other clients (Claude Desktop, Cursor, `.mcp.json`):
 
 You get one JSON result per citation with a `verdict` (`supported`, `unsupported`, `unverifiable`, `unreachable`), HTTP status, redirects and match flag. Needs network access; the verdict depends on the live page. Saved real runs are in [`examples/`](https://github.com/eugenelim9/citecheck/tree/main/examples).
 
-**Honest limits:** no JavaScript rendering, no PDFs, no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
+**PDFs (optional):** `pip install 'astropunch-citecheck[pdf]'` (adds the pure-Python `pypdf`; `uvx --with pypdf astropunch-citecheck` for the MCP server). A cited URL that serves a PDF (by `Content-Type` or `%PDF-` header) is then text-extracted and matched like any page, with the same exact-number and negation guards. Without the extra, a PDF URL gets verdict `unverifiable` with an install hint. Scanned/image-only, encrypted or corrupt PDFs are `unverifiable` too (no OCR); the 1 MB response cap still applies (`max_bytes=` to raise it). Text layout can split or hyphenate words, so a miss on a PDF is weaker evidence than on HTML.
+
+**Honest limits:** no JavaScript rendering, PDFs only with the optional `[pdf]` extra (text-layer PDFs, no OCR), no logins, text matching only (similarity matching can false-match or miss), robots.txt is honoured, and DNS rebinding is a disclosed residual risk. Details under [Limits and security](#limits-and-security).
 
 ## Demo: three ways an agent mis-quotes a page
 
@@ -188,7 +190,7 @@ current project and is private to your user account.
 
 ## Limits and security
 
-- Matching operates on a basic UTF-8-decoded response with simple tag/whitespace normalization. It does not execute JavaScript, extract PDFs, handle authenticated pages, or establish quote provenance.
+- Matching operates on a basic UTF-8-decoded response with simple tag/whitespace normalization. It does not execute JavaScript, handle authenticated pages, or establish quote provenance.
 - A page may change between checks. Similarity matching can create false matches or misses; manually review important evidence.
 - Robots policy is checked before retrieval. The product token is `citecheck` only; the `*` group applies only when no group names that token. Allow and Disallow use the longest matching pattern; if the lengths are equal, Allow wins. A `*` in a path matches any characters, and a final `$` anchors the end. Specificity is the pattern's length, not the expanded match. Path and query are compared literally: percent-encoded and decoded forms are not normalized to each other. `Crawl-delay` and `Request-rate` are ignored. `robots.txt` is read up to 500 KiB. Redirects follow the HTTP client default (more than five is possible); an unresolved redirect is treated as unavailable (allow). A robots redirect to a private address is refused and treated as unreachable (disallow). Server-side DNS rebinding remains a residual risk.
 - SSRF defenses reject non-public IP destinations and revalidate redirects. DNS can change between validation and connection (DNS rebinding); this residual risk is disclosed. Do not expose an unrestricted network service to untrusted callers.
@@ -227,14 +229,14 @@ Made by Astropunch (https://astropunch.shop). This project is AI-assisted: writt
 | Method | Deterministic text match (exact + similarity threshold) | Varies | Often a second LLM call; some combine a deterministic quote matcher with an LLM judge (e.g. VeriQuote) |
 | Needs an LLM/API key | No | Often | Often |
 | Runs | Local CLI + stdio MCP | Varies | Local or hosted |
-| Handles JS pages, PDFs, logins | No | Varies | Varies |
+| Handles JS pages, logins | No | Varies | Varies |
 | Verdicts | supported / unsupported / unverifiable / unreachable | Varies | Varies |
 
 ### Why a deterministic match
-A model-based checker can be wrong in the same ways as the model it checks. A plain text match is predictable and auditable, but it cannot judge meaning: a **match does not mean the claim is true; a miss does not mean it is false** (paywalls, JS rendering and PDFs are misses).
+A model-based checker can be wrong in the same ways as the model it checks. A plain text match is predictable and auditable, but it cannot judge meaning: a **match does not mean the claim is true; a miss does not mean it is false** (paywalls and JS rendering are misses).
 
 ### When not to use citecheck
-Paraphrase checking, truth scoring, PDFs, JS-rendered sites, authenticated pages.
+Paraphrase checking, truth scoring, OCR of scanned PDFs, JS-rendered sites, authenticated pages.
 
 ### Honest limits
 Honours robots.txt; DNS rebinding is a disclosed residual risk; similarity matching can false-match or miss. Each URL is fetched once per run (every excerpt on it reuses the page), and page requests to the same host are spaced at least 1 s apart (`MIN_HOST_INTERVAL`; override with `min_host_interval=` in `verify_citations`). Some hosts (e.g. court sites) still block after a few requests: HTTP 403/429 is reported as `unreachable` with error `blocked or rate-limited (HTTP 403)`, never as `unsupported`, so retry later or from a different network.

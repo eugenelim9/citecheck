@@ -1,6 +1,7 @@
 """Deterministic citation evidence checks; not a truth detector."""
 import difflib
 import html
+import io
 import ipaddress
 import re
 import socket
@@ -241,6 +242,36 @@ def _closest_context(needle, haystack):
     start = m.b - m.a
     return _snippet(haystack, start + len(needle) // 2)
 
+class _Unreadable(Exception):
+    """The page was fetched but its text cannot be read (e.g. a corrupt PDF or missing PDF extra)."""
+    def __init__(self, message, http_status=None, content_type=None):
+        super().__init__(message)
+        self.http_status, self.content_type = http_status, content_type
+
+PDF_INSTALL_HINT = "PDF support needs the optional extra: pip install 'astropunch-citecheck[pdf]'"
+
+def pdf_to_text(data):
+    """Extract text from PDF bytes with pypdf (optional dependency). Raises _Unreadable on failure."""
+    try:
+        import pypdf
+    except ImportError:
+        raise _Unreadable(PDF_INSTALL_HINT) from None
+    try:
+        reader = pypdf.PdfReader(io.BytesIO(data))
+        if reader.is_encrypted:
+            raise _Unreadable("PDF is encrypted; text not extracted")
+        text = " ".join((page.extract_text() or "") for page in reader.pages)
+    except _Unreadable:
+        raise
+    except Exception as exc:
+        raise _Unreadable(f"could not extract text from PDF: {type(exc).__name__}") from None
+    if not text.strip():
+        raise _Unreadable("PDF has no extractable text (scanned image? OCR is not supported)")
+    return text
+
+def _is_pdf(ctype, data):
+    return (ctype or "").split(";")[0].strip().lower() == "application/pdf" or data[:5] == b"%PDF-"
+
 class _Blocked(Exception):
     http_status = None
     def __init__(self, code):
@@ -272,7 +303,12 @@ def _fetch(url, timeout, max_bytes, allow_private, pace, cache):
         finally:
             pace["last"][host] = _clock()
         if len(data) > max_bytes: raise ValueError("response exceeds size cap")
-        result = (status, ctype, [final] if final != url else [], data.decode("utf-8", errors="replace"))
+        try:
+            text = pdf_to_text(data) if _is_pdf(ctype, data) else data.decode("utf-8", errors="replace")
+        except _Unreadable as exc:
+            exc.http_status, exc.content_type = status, ctype
+            raise
+        result = (status, ctype, [final] if final != url else [], text)
     except urllib.error.HTTPError as exc:
         err = _Blocked(exc.code) if exc.code in (403, 429) else exc
         cache[url] = err
@@ -312,6 +348,9 @@ def verify_citations(citations, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, allow_p
                 row["verdict"] = "supported" if match else "unsupported"
         except RobotsBlocked:
             row["verdict"] = "unverifiable: blocked by robots.txt"
+        except _Unreadable as exc:
+            row["http_status"], row["content_type"], row["error"] = exc.http_status, exc.content_type, str(exc)
+            row["verdict"] = "unverifiable"
         except _Blocked as exc:
             row["http_status"], row["error"] = exc.http_status, str(exc)
         except Exception as exc:
