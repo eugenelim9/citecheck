@@ -23,6 +23,9 @@ classifiers = [
     "Topic :: Text Processing",
 ]
 
+[project.optional-dependencies]
+pdf = ["pypdf>=4"]
+
 [project.urls]
 Homepage = "https://github.com/eugenelim9/citecheck"
 Repository = "https://github.com/eugenelim9/citecheck"
