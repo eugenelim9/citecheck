@@ -5,6 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/eugenelim9/citecheck/blob/main/LICENSE)
 [![CI](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml/badge.svg)](https://github.com/eugenelim9/citecheck/actions/workflows/ci.yml)
 [![citecheck MCP server](https://glama.ai/mcp/servers/eugenelim9/citecheck/badges/score.svg)](https://glama.ai/mcp/servers/eugenelim9/citecheck)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-eugenelim9-citecheck-3cc05f4a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-eugenelim9-citecheck-3cc05f4a)
+
 
 Check whether the page an AI agent cited actually contains the quoted text. A dependency-free Python CLI and stdio MCP server.
 
